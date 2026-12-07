@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finals</title>
+<!--PWA--><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F1ED">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finals">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><!--/PWA-->
+<style>
+:root{
+  --bg:#FAF9F7; --side:#F2F1ED; --panel:#FFFFFF;
+  --ink:#16171A; --ink2:#43464D; --muted:#7A7E86; --faint:#ABAEB4;
+  --line:#E5E3DE; --line2:#EEEDE9; --hover:rgba(22,23,26,.045); --donebg:#F5F4F1;
+  --warn:#B0412C; --flag:#8F5406; --flagbg:#FBEFD8; --focus:#3767D6;
+  --sans:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --disp:"Inter Display","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:5px}
+svg{display:block}
+
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+
+/* ---------- sidebar ---------- */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:24px 12px 18px;display:flex;flex-direction:column}
+.brand{padding:0 12px 18px}
+.brand b{display:block;font:650 21px/1.1 var(--disp);letter-spacing:-.02em}
+.brand span{color:var(--muted);font-size:13px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border-radius:7px;font-weight:550;color:var(--ink2)}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.nav .n{font-size:12.5px;color:var(--muted);font-weight:500}
+.side-lbl{margin:22px 12px 6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.crs{display:flex;flex-direction:column;gap:2px}
+.crs a{display:block;padding:9px 12px 10px;border-radius:8px}
+.crs a:hover{background:var(--hover)}
+.crs a.on{background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.crs a.past{opacity:.5}
+.c-top{display:flex;align-items:center;gap:8px}
+.c-top b{font-weight:650;letter-spacing:-.005em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dleft{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.dleft.soon{color:var(--warn)}
+.c-date{display:block;margin:1px 0 7px 16px;font-size:12.5px;color:var(--muted)}
+.c-prog{display:flex;align-items:center;gap:8px;margin-left:16px}
+.bar{flex:1;height:4px;border-radius:2px;background:rgba(22,23,26,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--ink));border-radius:2px}
+.c-n{font-size:11.5px;color:var(--muted);min-width:44px;text-align:right}
+.side-foot{margin-top:auto;padding:18px 12px 0;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.side-foot .row{display:flex;gap:14px}
+.side-foot button,.side-foot label{color:var(--ink2);font-weight:550;cursor:pointer}
+.side-foot button:hover,.side-foot label:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- main ---------- */
+.main{padding:40px 48px 120px;max-width:880px;width:100%}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+h1{font:680 32px/1.08 var(--disp);letter-spacing:-.025em;margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+.nextx{text-align:right}
+.nextx .k{font-size:12px;color:var(--muted)}
+.nextx .v{display:flex;align-items:baseline;gap:8px;justify-content:flex-end}
+.nextx b{font-weight:650}
+.cd{font:600 18px/1.2 var(--disp);letter-spacing:-.01em}
+.cd.soon{color:var(--warn)}
+.banner{background:#FBE9E5;color:var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:20px;font-weight:500}
+.muted{color:var(--muted)}
+.prog{display:flex;align-items:center;gap:12px;margin:-8px 0 22px;color:var(--muted);font-size:13px}
+.prog .bar{max-width:220px;height:5px}
+.prog b{color:var(--ink);font-weight:600}
+
+/* course groups */
+.grp{margin:0 0 22px}
+.gh{display:flex;align-items:center;gap:9px;padding:0 0 6px;border-bottom:1px solid var(--line)}
+.gh a{font-weight:650;letter-spacing:-.005em}
+.gh a:hover{text-decoration:underline;text-underline-offset:3px}
+.gh .meta{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.gbar{width:3px;height:15px;border-radius:2px;background:var(--c)}
+
+/* task row */
+.task{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:start;gap:10px;padding:9px 8px 9px 6px;border-bottom:1px solid var(--line2);border-radius:6px;position:relative}
+.task:hover{background:var(--hover)}
+.task.done{background:var(--donebg)}
+.task.done .act,.task.done .det{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.task.done .ctx{color:var(--faint)}
+.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid #B8B6AF;border-radius:5px;background:#fff;cursor:pointer;transition:background .12s,border-color .12s}
+.cb:hover{border-color:var(--c,var(--ink))}
+.cb:checked{background:var(--c,var(--ink)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.6l4.6-5' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--c,var(--ink))}
+.task.done .cb:checked{opacity:.55}
+.tx{min-width:0}
+.act{font-weight:600}
+.det{color:var(--ink2)}
+.ctx{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.ccode{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink2);margin-right:6px}
+.ccode::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.est{font-size:12.5px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.acts{display:flex;align-items:center;gap:2px;min-height:22px}
+.ic{width:26px;height:24px;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+.ic:hover{background:rgba(22,23,26,.07);color:var(--ink)}
+.reveal{opacity:0;transition:opacity .12s}
+.task:hover .reveal,.task:focus-within .reveal,summary:hover .reveal,summary:focus-within .reveal,.ch-exam:hover .reveal,.ch-exam:focus-within .reveal{opacity:1}
+@media (hover:none){.reveal{opacity:1}}
+.when{font-size:12.5px;font-weight:550;padding:2px 8px;border-radius:999px;white-space:nowrap;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);background:var(--panel);display:inline-flex;gap:5px;align-items:center}
+.when:hover{box-shadow:inset 0 0 0 1px var(--faint)}
+.when.today{background:var(--ink);color:#fff;box-shadow:none}
+.when.over,.when.late{color:var(--warn);box-shadow:inset 0 0 0 1px #EBC6BE}
+.when.add{color:var(--muted);box-shadow:none;background:none}
+.when.add:hover{color:var(--ink);background:rgba(22,23,26,.07)}
+.when.doneon{background:none;box-shadow:none;color:var(--faint);font-weight:500;cursor:default}
+
+.empty{color:var(--muted);padding:26px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;background:var(--ink);color:#fff;font-weight:550;font-size:13.5px}
+.btn:hover{background:#000}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--faint)}
+.btn.danger{background:transparent;color:var(--warn);margin-left:auto}
+.btn.danger:hover{background:#FBE9E5}
+.link{color:var(--muted);font-size:13px;font-weight:550;padding:3px 6px;border-radius:6px}
+.link:hover{color:var(--ink);background:rgba(22,23,26,.06)}
+.addrow{margin-top:14px}
+
+/* carried over */
+.od{margin:0 0 26px;padding:12px 14px 6px;border-radius:10px;background:#FCF3F0;box-shadow:inset 0 0 0 1px #F1D8D1}
+.od-h{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--warn);padding-bottom:4px}
+.od-h .btn{margin-left:auto;padding:4px 10px;font-size:12.5px}
+.od .task{border-bottom-color:#F3E2DD}
+.od .task:last-child{border-bottom:0}
+
+/* study plan */
+.unpl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 26px;font-size:13px;color:var(--muted)}
+.unpl a{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);font-weight:550}
+.unpl a:hover{box-shadow:inset 0 0 0 1px var(--faint)}
+.unpl a b{font-weight:650;color:var(--ink)}
+.pday{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.pd-date{text-align:center;padding-top:2px}
+.pd-dow{display:block;font-size:12px;color:var(--muted);font-weight:550;text-transform:uppercase;letter-spacing:.05em}
+.pd-num{display:block;font:680 24px/1.1 var(--disp);letter-spacing:-.02em}
+.pday.is-today .pd-num{color:#fff;background:var(--ink);border-radius:999px;width:38px;height:38px;line-height:38px;margin:2px auto 0;font-size:19px}
+.pd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}
+.pd-title{font-weight:650}
+.pd-meta{font-size:12.5px;color:var(--muted)}
+.pd-h .link{margin-left:auto}
+.pday.empty{padding:8px 0}
+.pday.empty .pd-num{font-size:17px;color:var(--muted)}
+.pday.empty.is-today .pd-num{color:#fff;font-size:17px}
+.pday.empty .pd-dow{display:inline;margin-right:4px}
+.pday.past .pd-num{color:var(--muted)}
+.xpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c)}
+.xpill.done{opacity:.45}
+.pd-body .task{margin-left:-6px}
+
+/* course page */
+.ch{margin-bottom:18px}
+.ch-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ch-row h1{display:flex;align-items:center;gap:12px}
+.ch-row h1::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.ch-exam{display:flex;align-items:baseline;gap:10px;color:var(--ink2);flex-wrap:wrap}
+.ch-exam .ic{align-self:center}
+.ch-prog{display:flex;align-items:center;gap:14px;margin:14px 0 0;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.ch-prog .bar{max-width:260px;min-width:120px;height:6px}
+.ch-prog b{color:var(--ink);font-weight:650}
+.exform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.exform input,.tform input,.pk-f input{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;min-width:0}
+.exform input:focus,.tform input:focus,.pk-f input:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.tools-row{display:flex;align-items:center;gap:10px;margin:20px 0 6px}
+.seg{display:inline-flex;padding:2px;border-radius:8px;background:rgba(22,23,26,.06)}
+.seg button{padding:4px 11px;border-radius:6px;font-size:13px;font-weight:550;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tools-row .link:first-of-type{margin-left:auto}
+
+details.sec{border-top:1px solid var(--line)}
+details.sec:last-of-type{border-bottom:1px solid var(--line)}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.chev{width:16px;height:16px;display:grid;place-items:center;color:var(--faint);flex:none;transition:transform .15s}
+details[open]>summary .chev{transform:rotate(90deg)}
+.sec>summary{display:flex;align-items:center;gap:8px;padding:13px 4px 13px 0}
+.sec-code{font-size:12.5px;font-weight:650;color:var(--muted);min-width:14px}
+.sec-name{font:650 16.5px/1.25 var(--disp);letter-spacing:-.01em}
+.sec-n{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.sec-bar{width:56px;flex:none}
+.sec.complete .sec-name{color:var(--muted)}
+.sec-body{padding:0 0 14px 24px}
+.topic>summary{display:flex;align-items:center;gap:8px;padding:7px 4px 7px 0;border-radius:6px}
+.topic>summary:hover{background:var(--hover)}
+.tcode{font-size:12.5px;color:var(--muted);font-weight:600;min-width:30px}
+.tname{font-weight:600;min-width:0}
+.topic.complete .tname{color:var(--muted)}
+.tn{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tools{display:flex;gap:1px}
+.rflag{font-size:11.5px;font-weight:650;color:var(--flag);background:var(--flagbg);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.rflag:hover{box-shadow:inset 0 0 0 1px #E8C98E}
+.tp-body{padding:0 0 8px 22px}
+.tp-body .task:last-of-type{border-bottom:0}
+.merged{padding:0 0 10px 24px}
+.addt{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);padding:5px 6px;border-radius:6px;margin:2px 0 0 26px}
+.addt:hover{color:var(--ink);background:var(--hover)}
+
+.tform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 120px;gap:8px;padding:10px 8px 12px 34px;background:var(--panel);border-radius:8px;box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.05);margin:4px 0 8px}
+.tform .row{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.tform .hint{font-size:12px;color:var(--muted)}
+
+/* popover */
+.pop{position:fixed;z-index:20;width:236px;max-height:min(420px,80vh);overflow-y:auto;background:var(--panel);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 12px 32px rgba(0,0,0,.14);padding:6px}
+.pop[hidden]{display:none}
+.pop-h{font-size:11.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px 4px}
+.pop-d{display:flex;width:100%;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;text-align:left}
+.pop-d:hover{background:var(--hover)}
+.pop-d.cur{background:rgba(22,23,26,.07);font-weight:600}
+.pop-d .r{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.pop-d .x{font-size:11.5px;font-weight:650;color:#fff;background:var(--c);padding:0 6px;border-radius:999px}
+.pop-o{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;color:var(--ink2)}
+.pop-o input{padding:3px 6px;border:1px solid var(--line);border-radius:6px;width:130px}
+.pop hr{border:0;border-top:1px solid var(--line2);margin:4px 0}
+.pop-rm{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:6px;color:var(--warn)}
+.pop-rm:hover{background:#FBE9E5}
+
+/* picker */
+dialog.pk{border:0;padding:0;border-radius:14px;width:min(680px,94vw);max-height:86vh;box-shadow:0 24px 70px rgba(0,0,0,.25);background:var(--panel);color:var(--ink)}
+dialog.pk[open]{display:flex;flex-direction:column}
+dialog.pk::backdrop{background:rgba(20,20,24,.32)}
+.pk-h{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px 10px}
+.pk-h .k{font-size:12px;color:var(--muted);font-weight:550}
+.pk-h h2{margin:0;font:680 21px/1.2 var(--disp);letter-spacing:-.02em}
+.pk-h h2 span{color:var(--muted);font-weight:500;font-size:15px;margin-left:4px}
+.pk-f{display:flex;flex-direction:column;gap:10px;padding:0 20px 12px;border-bottom:1px solid var(--line)}
+.pk-cs{display:flex;gap:6px;flex-wrap:wrap}
+.pk-c{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:550;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.pk-c[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.pk-l{overflow-y:auto;padding:6px 14px 14px;flex:1}
+.pk-tp{padding:8px 0 4px}
+.pk-th{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;font-size:13px;font-weight:600;color:var(--ink2)}
+.pk-th .link{margin-left:auto}
+.pk-t{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;padding:6px;border-radius:7px}
+.pk-t:hover{background:var(--hover)}
+.pk-box{width:18px;height:18px;border-radius:5px;border:1.5px solid #B8B6AF;display:grid;place-items:center;margin-top:1px;color:#fff}
+.pk-t.on .pk-box{background:var(--ink);border-color:var(--ink)}
+.pk-t .n{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.pk-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13.5px;display:flex;gap:14px;align-items:center;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:92vw}
+.toast[hidden]{display:none}
+.toast button{color:#A9C7FF;font-weight:650}
+
+/* sync */
+.syncrow{display:flex;align-items:center;gap:2px;margin:8px 0 0 -6px}
+.sync-st{display:inline-flex;align-items:center;gap:7px;padding:3px 6px;border-radius:6px;font-size:12px;color:var(--muted);min-width:0;max-width:210px}
+.sync-st:hover{background:var(--hover);color:var(--ink)}
+.sync-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--faint)}
+.sdot.ok{background:#3E9A6A}.sdot.warn{background:#D49A2A}.sdot.err{background:var(--warn)}
+.sdot.busy{background:var(--focus);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.sync-now{width:22px;height:22px}
+.sync-now.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog.sd{width:min(560px,94vw)}
+.sd-body{overflow-y:auto;padding:0 20px 18px}
+.sd-status{display:flex;gap:10px;align-items:flex-start;background:var(--side);border-radius:9px;padding:11px 13px;margin-bottom:12px;font-size:13.5px}
+.sd-status .sdot{margin-top:6px}
+.sd-status b{font-weight:600}
+.sd-status .d{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.sd-note,.sd-data p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.sform{display:grid;grid-template-columns:150px minmax(0,1fr);gap:9px 12px;align-items:center;margin-bottom:10px}
+.sform label{font-size:13.5px;font-weight:550;color:var(--ink2)}
+.sform input{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;min-width:0;width:100%}
+.sform input:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.sform .hint{font-size:12px;color:var(--muted)}
+.sd-more{margin:0 0 12px}
+.sd-more summary{font-size:13px;color:var(--muted);font-weight:550;padding:4px 0}
+.sd-more[open] summary{margin-bottom:8px}
+.sd-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sd-btns label.btn{cursor:pointer}
+.sd-msg{font-size:13px;margin:10px 0 0;color:var(--warn)}
+.sd-msg.ok{color:#2F7A52}
+.sd-data{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.sd-h{font-weight:650;margin-bottom:4px}
+.sd-ver{color:var(--faint);font-size:11.5px;margin-top:14px}
+
+/* countdown page */
+.cdh{padding:30px 0 40px;border-bottom:1px solid var(--line)}
+.cdh-k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cdh-c{display:flex;align-items:center;gap:12px;font:680 30px/1.1 var(--disp);letter-spacing:-.02em;margin-top:10px}
+.cdh-c .dot{width:14px;height:14px}
+.cdh-c a:hover{text-decoration:underline;text-underline-offset:4px}
+.cdh-d{color:var(--ink2);font-size:16px;margin-top:6px}
+.cdh-t{display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,48px);margin-top:30px}
+.cdu{display:flex;flex-direction:column;min-width:1.2em}
+.cdn{font:700 clamp(56px,10vw,124px)/.95 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cdl{font-size:13px;font-weight:550;color:var(--muted);margin-top:10px}
+.cdh-t.soon .cdn{color:var(--warn)}
+.cdlist{margin-top:30px}
+.cdlist-h{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cdr{display:grid;grid-template-columns:3px 96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line2)}
+.cdr .gbar{height:24px}
+.cdr-c{font-weight:650;font-size:16px}
+.cdr-c:hover{text-decoration:underline;text-underline-offset:3px}
+.cdr-d{color:var(--ink2)}
+.cdr .cd{font-size:20px;text-align:right}
+#main:fullscreen{max-width:none;width:100%;background:var(--bg);padding:7vh 8vw;overflow:auto}
+#main:fullscreen .cdn{font-size:clamp(80px,13vw,220px)}
+#main:fullscreen .cdh-c{font-size:40px}
+#main::backdrop{background:var(--bg)}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 10px 10px}
+  .brand{padding:0 8px 10px;display:flex;align-items:baseline;gap:10px}
+  .nav{flex-direction:row;gap:4px}
+  .side-lbl{display:none}
+  .crs{flex-direction:row;overflow-x:auto;gap:6px;padding:10px 2px 4px}
+  .crs{align-items:flex-start}
+  .crs a{flex:none;width:168px}
+  .c-date{white-space:nowrap}
+  .nextx{text-align:left}.nextx .v{justify-content:flex-start}
+  .side-foot{display:none}
+  .brand{flex-wrap:wrap;align-items:center}
+  .syncrow{margin:0 0 0 auto}
+  .sform{grid-template-columns:1fr}
+  .main{padding:24px 16px 100px}
+  .tform{grid-template-columns:1fr;padding-left:10px}
+  .sec-body,.merged{padding-left:4px}
+  .tp-body{padding-left:8px}
+  .pday{grid-template-columns:44px minmax(0,1fr);gap:10px}
+  .sec-bar{display:none}
+  .cdr{grid-template-columns:3px minmax(0,1fr) auto;row-gap:2px}
+  .cdr .gbar{grid-row:span 2}
+  .cdr-d{grid-column:2;grid-row:2;font-size:13px}
+  .cdr .cd{grid-column:3;grid-row:1/span 2;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="pop" id="pop" hidden role="dialog" aria-label="Plan for a day"></div>
+<dialog class="pk" id="pk" aria-label="Add activities"></dialog>
+<dialog class="pk sd" id="syncdlg" aria-label="Sync settings"></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+
+<script id="seed" type="application/json">{"courses":[{"id":"ESC203","color":"#2E75B6","exam":"2026-12-11T18:30","weight":0,"examDayH":5,"dayBeforeH":2,"sections":[{"name":"Course work","code":"","topics":[{"id":"Seminar","name":"Seminar","conf":"","tasks":[{"id":"ESC-001","act":"Seminar absent essay, week 12","detail":"","type":"Study","time":null,"done":false}]}]}]},{"id":"MAT292","color":"#E0A030","exam":"2026-12-14T09:30","weight":3,"examDayH":0,"dayBeforeH":0,"sections":[{"name":"Introduction","code":"A","topics":[{"id":"A1","name":"Definitions, classification and terminology","conf":"","tasks":[{"id":"MAT-030","act":"Read","detail":"1.1, 1.3","type":"Review","time":null,"done":false},{"id":"MAT-031","act":"Problems","detail":"1.1: 1, 3, 5, 11, 13, 19; 1.3: 1–19 odd, 25–33 odd","type":"Review","time":null,"done":false}]},{"id":"A2","name":"Qualitative methods","conf":"","tasks":[{"id":"MAT-032","act":"Read","detail":"1.2","type":"Review","time":null,"done":false},{"id":"MAT-033","act":"Problems","detail":"1, 3, 5, 7, 9, 11, 13, 24–29, 33","type":"Review","time":null,"done":false}]}]},{"name":"First order equations","code":"B","topics":[{"id":"B1","name":"Linear equations","conf":"","tasks":[{"id":"MAT-034","act":"Read","detail":"2.2; 2.1 also relevant","type":"Review","time":null,"done":false},{"id":"MAT-035","act":"Problems","detail":"2.1: 1–27 odd; 2.2: 1–19 odd (part c only), 21, 25, 31, 33","type":"Review","time":null,"done":false}]},{"id":"B2","name":"Modelling with first order equations","conf":"","tasks":[{"id":"MAT-036","act":"Read","detail":"2.3","type":"Review","time":null,"done":false},{"id":"MAT-037","act":"Problems","detail":"1, 3, 5, 7, 9, 11, 13, 15, 19, 21","type":"Review","time":null,"done":false}]},{"id":"B3","name":"Existence and uniqueness","conf":"","tasks":[{"id":"MAT-038","act":"Read","detail":"2.4","type":"Review","time":null,"done":false},{"id":"MAT-039","act":"Problems","detail":"1–11 odd, 15, 17, 23, 25","type":"Review","time":null,"done":false}]},{"id":"B4","name":"Autonomous equations and population dynamics","conf":"","tasks":[{"id":"MAT-040","act":"Read","detail":"2.5","type":"Review","time":null,"done":false},{"id":"MAT-041","act":"Problems","detail":"1, 5, 7","type":"Review","time":null,"done":false}]}]},{"name":"Systems of linear equations","code":"C","topics":[{"id":"C1","name":"Systems of two first order linear DEs","conf":"","tasks":[{"id":"MAT-042","act":"Read","detail":"3.2","type":"Review","time":null,"done":false},{"id":"MAT-043","act":"Problems","detail":"1–11 odd, 15–19 odd (plot by computer), 31","type":"Review","time":null,"done":false}]},{"id":"C2","name":"Homogeneous linear systems with constant coefficients","conf":"","tasks":[{"id":"MAT-044","act":"Read","detail":"3.3","type":"Review","time":null,"done":false},{"id":"MAT-045","act":"Problems","detail":"1–23 odd","type":"Review","time":null,"done":false}]},{"id":"C3","name":"Homogeneous linear systems with complex eigenvalues","conf":"","tasks":[{"id":"MAT-046","act":"Read","detail":"3.4","type":"Review","time":null,"done":false},{"id":"MAT-047","act":"Problems","detail":"1–19 odd (23 optional)","type":"Review","time":null,"done":false}]},{"id":"C4","name":"Homogeneous linear systems with repeated eigenvalues","conf":"","tasks":[{"id":"MAT-048","act":"Read","detail":"3.5","type":"Review","time":null,"done":false},{"id":"MAT-049","act":"Problems","detail":"1–11 odd","type":"Review","time":null,"done":false}]},{"id":"C5","name":"First order linear systems in higher dimensions","conf":"","tasks":[{"id":"MAT-050","act":"Read","detail":"6.1, 6.2","type":"Review","time":null,"done":false},{"id":"MAT-051","act":"Problems","detail":"6.1: 1, 3, 13; 6.2: 1, 3, 5, 7, 9","type":"Review","time":null,"done":false}]},{"id":"C6","name":"Fundamental matrices and the exponential of a matrix","conf":"","tasks":[{"id":"MAT-052","act":"Read","detail":"6.5","type":"Review","time":null,"done":false},{"id":"MAT-053","act":"Problems","detail":"1–13 odd, 23","type":"Review","time":null,"done":false}]}]},{"name":"Numerical methods","code":"D","topics":[{"id":"D1","name":"Euler's method","conf":"","tasks":[{"id":"MAT-054","act":"Read","detail":"8.1","type":"Review","time":null,"done":false},{"id":"MAT-055","act":"Problems","detail":"1–13 odd, 19","type":"Review","time":null,"done":false}]},{"id":"D2","name":"Accuracy of numerical methods","conf":"","tasks":[{"id":"MAT-001","act":"Read","detail":"8.2","type":"Review","time":null,"done":false},{"id":"MAT-016","act":"Problems","detail":"15, 17, 19, 21","type":"Review","time":null,"done":false}]},{"id":"D3","name":"Improved Euler and Runge-Kutta methods","conf":"","tasks":[{"id":"MAT-002","act":"Read","detail":"8.3","type":"Review","time":null,"done":false},{"id":"MAT-017","act":"Problems","detail":"1–13 odd, 17 (tricky), 19, 21, 23","type":"Review","time":null,"done":false}]}]},{"name":"Laplace transform","code":"E","topics":[{"id":"E1","name":"Laplace transform: definition and properties","conf":"","tasks":[{"id":"MAT-003","act":"Read","detail":"5.1, 5.2","type":"Review","time":null,"done":false},{"id":"MAT-018","act":"Problems","detail":"5.1: 1–17 odd, 23–33 odd; 5.2: 1–9 odd, 11a, 13–21 odd, 23, 25","type":"Review","time":null,"done":false}]},{"id":"E2","name":"The inverse Laplace transform","conf":"","tasks":[{"id":"MAT-004","act":"Read","detail":"5.3","type":"Review","time":null,"done":false},{"id":"MAT-019","act":"Problems","detail":"1–23 odd","type":"Review","time":null,"done":false}]},{"id":"E3","name":"Solving differential equations with Laplace transforms","conf":"","tasks":[{"id":"MAT-005","act":"Read","detail":"5.4","type":"Review","time":null,"done":false},{"id":"MAT-020","act":"Problems","detail":"1–19 odd","type":"Review","time":null,"done":false}]},{"id":"E4","name":"Discontinuous forcing functions","conf":"","tasks":[{"id":"MAT-006","act":"Read","detail":"5.5, 5.6","type":"Study","time":null,"done":false},{"id":"MAT-021","act":"Problems","detail":"5.5: 1–21 odd; 5.6: 1–13 odd, 17","type":"Practice","time":null,"done":false}]},{"id":"E5","name":"Impulse functions","conf":"","tasks":[{"id":"MAT-007","act":"Read","detail":"5.7","type":"Study","time":null,"done":false},{"id":"MAT-022","act":"Problems","detail":"1–11 odd, 17–21 odd","type":"Practice","time":null,"done":false}]},{"id":"E6","name":"Convolution integrals and their applications","conf":"","tasks":[{"id":"MAT-008","act":"Read","detail":"5.8","type":"Study","time":null,"done":false},{"id":"MAT-009","act":"Read the article on convolution","detail":"","type":"Study","time":null,"done":false},{"id":"MAT-023","act":"Problems","detail":"1–11 odd, 15–19 odd","type":"Practice","time":null,"done":false}]}]},{"name":"Higher order linear equations","code":"F","topics":[{"id":"F1","name":"Theory of higher order linear homogeneous equations","conf":"","tasks":[{"id":"MAT-010","act":"Read","detail":"4.2","type":"Study","time":null,"done":false},{"id":"MAT-024","act":"Problems","detail":"1–17 odd, 23, 25","type":"Practice","time":null,"done":false}]},{"id":"F2","name":"Linear homogeneous equations with constant coefficients","conf":"","tasks":[{"id":"MAT-011","act":"Read","detail":"4.1, 4.3, 10.3","type":"Study","time":null,"done":false},{"id":"MAT-025","act":"Problems","detail":"4.1: 1–11 odd, 15; 4.3: 27–49 odd; 10.3: 1–11 odd, 19–25","type":"Practice","time":null,"done":false}]},{"id":"F3","name":"Nonhomogeneous equations: undetermined coefficients, variation of parameters","conf":"","tasks":[{"id":"MAT-012","act":"Read","detail":"4.5, 4.7","type":"Study","time":null,"done":false},{"id":"MAT-026","act":"Problems","detail":"4.5: 1–21 odd; 4.7: 11–27 odd","type":"Practice","time":null,"done":false}]}]},{"name":"Fourier series and the heat equation","code":"G","topics":[{"id":"G1","name":"Fourier series","conf":"","tasks":[{"id":"MAT-013","act":"Read","detail":"10.1, 10.2","type":"Study","time":null,"done":false},{"id":"MAT-027","act":"Tutorial worksheet exercises","detail":"","type":"Practice","time":null,"done":false}]},{"id":"G2","name":"The heat equation","conf":"","tasks":[{"id":"MAT-014","act":"Read","detail":"11.1, 11.2","type":"Study","time":null,"done":false},{"id":"MAT-028","act":"Tutorial worksheet exercises","detail":"","type":"Practice","time":null,"done":false}]},{"id":"G3","name":"Separation of variables for the heat equation","conf":"","tasks":[{"id":"MAT-015","act":"Read","detail":"11.1, 1.2","type":"Study","time":null,"done":false},{"id":"MAT-029","act":"Tutorial worksheet exercises","detail":"","type":"Practice","time":null,"done":false}]}]},{"name":"Past exams","code":"","topics":[{"id":"PE","name":"Past exams","conf":"","tasks":[{"id":"MAT-056","act":"Past exam 1","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"MAT-057","act":"Past exam 2","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"MAT-058","act":"Past exam 3","detail":"add year / source","type":"Past exam","time":null,"done":false}]}]}]},{"id":"ECE253","color":"#3E9A6A","exam":"2026-12-16T14:00","weight":3,"examDayH":0,"dayBeforeH":0,"sections":[{"name":"Introduction to digital logic","code":"A","topics":[{"id":"A1","name":"Information representation, number conversion, binary addition","conf":"","tasks":[{"id":"ECE-012","act":"Problems","detail":"1.7, 1.13–1.20, 1.43–1.47","type":"Review","time":null,"done":false}]},{"id":"A2","name":"Introduction to logic operations","conf":"","tasks":[{"id":"ECE-014","act":"Problems","detail":"1.71–1.75","type":"Review","time":null,"done":false}]},{"id":"A3","name":"Introduction to Boolean algebra","conf":"","tasks":[{"id":"ECE-016","act":"Problems","detail":"2.1–2.4, 2.24, 2.33","type":"Review","time":null,"done":false}]},{"id":"A4","name":"Example logic functions","conf":"","tasks":[{"id":"ECE-018","act":"Problems","detail":"2.35–2.37","type":"Review","time":null,"done":false},{"id":"ECE-037","act":"Lab 1","detail":"Building circuits with 7400-series chips","type":"Lab","time":null,"done":false}]},{"id":"A5","name":"Introduction to FPGAs and Verilog","conf":"","tasks":[{"id":"ECE-020","act":"Problems","detail":"2.13, 2.14, 2.17, 2.18, 2.39, 2.40","type":"Review","time":null,"done":false},{"id":"ECE-038","act":"Lab 2","detail":"Hierarchy, multiplexers, case statements","type":"Lab","time":null,"done":false}]},{"id":"A6","name":"Logic optimization","conf":"","tasks":[{"id":"ECE-022","act":"Problems","detail":"4.1, 4.2, 4.3, 4.5, 4.8, 4.16","type":"Review","time":null,"done":false}]},{"id":"A7","name":"Timing analysis","conf":"","tasks":[{"id":"ECE-023","act":"Read","detail":"2.9","type":"Study","time":null,"done":false}]}]},{"name":"Digital storage elements","code":"B","topics":[{"id":"B1","name":"Latches","conf":"","tasks":[{"id":"ECE-024","act":"Read","detail":"3.1–3.2.2","type":"Study","time":null,"done":false},{"id":"ECE-025","act":"Problems","detail":"(B1–B2) 3.1–3.6, 3.9, 3.10, 4.26, 4.27, 4.48, 4.50a–d","type":"Practice","time":null,"done":false}]},{"id":"B2","name":"Flip-flops","conf":"","tasks":[{"id":"ECE-026","act":"Read","detail":"3.2.2–3.2.3","type":"Study","time":null,"done":false},{"id":"ECE-039","act":"Lab 3","detail":"Ripple-carry adder, combinational and sequential ALUs","type":"Lab","time":null,"done":false}]},{"id":"B3","name":"Counters and registers","conf":"","tasks":[{"id":"ECE-027","act":"Read","detail":"3.2.4, 5.4","type":"Study","time":null,"done":false},{"id":"ECE-040","act":"Lab 4","detail":"Clocks and counters","type":"Lab","time":null,"done":false}]},{"id":"B4","name":"Resets and enables","conf":"","tasks":[{"id":"ECE-028","act":"Read","detail":"3.2.5–3.2.6, 4.4","type":"Study","time":null,"done":false},{"id":"ECE-029","act":"Problems","detail":"3.12, 3.13","type":"Practice","time":null,"done":false}]}]},{"name":"Finite state machines","code":"C","topics":[{"id":"C1","name":"Intro to FSMs","conf":"","tasks":[{"id":"ECE-030","act":"Read","detail":"3.4–3.4.1","type":"Study","time":null,"done":false},{"id":"ECE-031","act":"Problems","detail":"(C1–C2) 3.19, 3.20, 3.22, 3.24, 3.26, 3.30","type":"Practice","time":null,"done":false}]},{"id":"C2","name":"State assignment","conf":"","tasks":[{"id":"ECE-032","act":"Read","detail":"3.4.2","type":"Study","time":null,"done":false}]},{"id":"C3","name":"Verilog for FSMs","conf":"","tasks":[{"id":"ECE-033","act":"Read","detail":"4.6","type":"Study","time":null,"done":false},{"id":"ECE-034","act":"Problems","detail":"4.24, 4.25, 4.29","type":"Practice","time":null,"done":false},{"id":"ECE-041","act":"Lab 5","detail":"Finite state machines","type":"Lab","time":null,"done":false}]}]},{"name":"Computer organization and assembly language","code":"D","topics":[{"id":"D1","name":"Intro to processors","conf":"","tasks":[{"id":"ECE-001","act":"Read","detail":"6.1","type":"Study","time":null,"done":false}]},{"id":"D2","name":"Signed numbers","conf":"","tasks":[{"id":"ECE-036","act":"Problems","detail":"1.54–1.55, 1.60–1.61","type":"Review","time":null,"done":false}]},{"id":"D3","name":"Instruction set architecture","conf":"","tasks":[{"id":"ECE-002","act":"Read","detail":"6.2","type":"Study","time":null,"done":false},{"id":"ECE-003","act":"Problems","detail":"(D3–D4) 6.7–6.9, 6.11–6.14","type":"Practice","time":null,"done":false},{"id":"ECE-042","act":"Lab 6","detail":"Intro to basic RISC-V assembly","type":"Lab","time":null,"done":false}]},{"id":"D4","name":"Basic instruction execution","conf":"","tasks":[{"id":"ECE-004","act":"Read","detail":"6.2, 6.3.2–6.3.3","type":"Study","time":null,"done":false}]}]},{"name":"Advanced assembly language","code":"E","topics":[{"id":"E1","name":"Subroutines","conf":"","tasks":[{"id":"ECE-005","act":"Read","detail":"6.3","type":"Study","time":null,"done":false},{"id":"ECE-006","act":"Problems","detail":"6.16, 6.17, 6.21, 6.33, 6.34, 6.43","type":"Practice","time":null,"done":false},{"id":"ECE-043","act":"Lab 7","detail":"Subroutines in RISC-V assembly","type":"Lab","time":null,"done":false}]},{"id":"E2","name":"I/O devices","conf":"","tasks":[{"id":"ECE-007","act":"Read","detail":"6.5, 9.1–9.2 online supplement","type":"Study","time":null,"done":false},{"id":"ECE-044","act":"Lab 8","detail":"Memory-mapped I/O, polling and timers","type":"Lab","time":null,"done":false}]},{"id":"E3","name":"Interrupts","conf":"","tasks":[{"id":"ECE-008","act":"Read","detail":"6.6, 9.3 online supplement","type":"Study","time":null,"done":false}]},{"id":"E4","name":"Emerging topics in digital systems","conf":"","tasks":[{"id":"ECE-009","act":"Lecture","detail":"no textbook section","type":"Study","time":null,"done":false}]}]},{"name":"No topic","code":"","topics":[{"id":"No topic","name":"No topic","conf":"","tasks":[{"id":"ECE-010","act":"Review (unfinished entry)","detail":"","type":"Review","time":null,"done":false}]}]},{"name":"Past exams","code":"","topics":[{"id":"PE","name":"Past exams","conf":"","tasks":[{"id":"ECE-045","act":"Past exam 1","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"ECE-046","act":"Past exam 2","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"ECE-047","act":"Past exam 3","detail":"add year / source","type":"Past exam","time":null,"done":false}]}]}]},{"id":"PHY293","color":"#C06A9E","exam":"2026-12-18T09:30","weight":2,"examDayH":0,"dayBeforeH":0,"sections":[{"name":"Waves · oscillations (review)","code":"1","topics":[{"id":"1.1","name":"Introduction and simple harmonic oscillation","conf":"","tasks":[{"id":"PHY-001","act":"Read","detail":"King 1.1","type":"Review","time":null,"done":false},{"id":"PHY-035","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.2","name":"Simple harmonic oscillators: equation of motion and energy","conf":"","tasks":[{"id":"PHY-002","act":"Read","detail":"King 1.2","type":"Review","time":null,"done":false},{"id":"PHY-036","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-037","act":"Weekly quiz","detail":"lectures 1.1–1.2","type":"Review","time":null,"done":false},{"id":"PHY-038","act":"Problem set","detail":"weekly, lectures 1.1–1.2","type":"Review","time":null,"done":false}]},{"id":"1.3","name":"Damped harmonic oscillators","conf":"","tasks":[{"id":"PHY-003","act":"Read","detail":"King 2.1–2.2","type":"Review","time":null,"done":false},{"id":"PHY-039","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.4","name":"Damped oscillators: energy and Q-factor","conf":"","tasks":[{"id":"PHY-004","act":"Read","detail":"King 2.3–2.4","type":"Review","time":null,"done":false},{"id":"PHY-040","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.5","name":"Driven oscillators: resonance and transients","conf":"","tasks":[{"id":"PHY-005","act":"Read","detail":"King 3.1–3.3, 3.5–3.6","type":"Review","time":null,"done":false},{"id":"PHY-041","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-042","act":"Weekly quiz","detail":"lectures 1.3–1.5","type":"Review","time":null,"done":false},{"id":"PHY-043","act":"Problem set","detail":"weekly, lectures 1.3–1.5","type":"Review","time":null,"done":false}]},{"id":"1.6","name":"Examples: pendulum and LRC circuit","conf":"","tasks":[{"id":"PHY-006","act":"Read","detail":"King 1.3–1.4, 3.4","type":"Review","time":null,"done":false},{"id":"PHY-044","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.7","name":"Coupled oscillations","conf":"","tasks":[{"id":"PHY-007","act":"Read","detail":"King 4.1–4.5","type":"Review","time":null,"done":false},{"id":"PHY-045","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.8","name":"Coupled oscillations as an eigenvalue problem","conf":"","tasks":[{"id":"PHY-008","act":"Read","detail":"King 4.1–4.5","type":"Review","time":null,"done":false},{"id":"PHY-046","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-047","act":"Weekly quiz","detail":"lectures 1.6–1.8","type":"Review","time":null,"done":false},{"id":"PHY-048","act":"Problem set","detail":"weekly, lectures 1.6–1.8","type":"Review","time":null,"done":false}]}]},{"name":"Waves · traveling and standing waves (review)","code":"1","topics":[{"id":"1.9","name":"Traveling waves and the wave equation","conf":"","tasks":[{"id":"PHY-009","act":"Read","detail":"King 5.1–5.3","type":"Review","time":null,"done":false},{"id":"PHY-049","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.10","name":"Energy in a traveling wave; sound","conf":"","tasks":[{"id":"PHY-010","act":"Read","detail":"King 5.4–5.6, 5.8","type":"Review","time":null,"done":false},{"id":"PHY-050","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.11","name":"Reflection and transmission at a boundary","conf":"","tasks":[{"id":"PHY-011","act":"Read","detail":"King 5.7","type":"Review","time":null,"done":false},{"id":"PHY-051","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-052","act":"Weekly quiz","detail":"lectures 1.9–1.11","type":"Review","time":null,"done":false},{"id":"PHY-053","act":"Problem set","detail":"weekly, lectures 1.9–1.11","type":"Review","time":null,"done":false}]},{"id":"1.12","name":"Superposition of waves in non-dispersive media","conf":"","tasks":[{"id":"PHY-012","act":"Read","detail":"King 7.1, 8.1","type":"Review","time":null,"done":false},{"id":"PHY-054","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.13","name":"Standing waves on a string","conf":"","tasks":[{"id":"PHY-013","act":"Read","detail":"King 6.1–6.2","type":"Review","time":null,"done":false},{"id":"PHY-055","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.14","name":"Energy of standing waves; superposition of modes","conf":"","tasks":[{"id":"PHY-014","act":"Read","detail":"King 6.3–6.4","type":"Review","time":null,"done":false},{"id":"PHY-056","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-057","act":"Weekly quiz","detail":"lectures 1.12–1.14","type":"Review","time":null,"done":false},{"id":"PHY-058","act":"Problem set","detail":"weekly, lectures 1.12–1.14","type":"Review","time":null,"done":false}]},{"id":"1.15","name":"Amplitude of normal modes and Fourier analysis","conf":"","tasks":[{"id":"PHY-015","act":"Read","detail":"King 6.4","type":"Review","time":null,"done":false},{"id":"PHY-059","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"1.16","name":"Dispersion of waves","conf":"","tasks":[{"id":"PHY-016","act":"Read","detail":"King 8.2–8.3","type":"Review","time":null,"done":false},{"id":"PHY-060","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-061","act":"Weekly quiz","detail":"lectures 1.15–1.16","type":"Review","time":null,"done":false},{"id":"PHY-062","act":"Problem set","detail":"weekly, lectures 1.15–1.16","type":"Review","time":null,"done":false}]},{"id":"1.17","name":"Wave packets","conf":"","tasks":[{"id":"PHY-017","act":"Read","detail":"King 8.4","type":"Review","time":null,"done":false},{"id":"PHY-063","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-064","act":"Weekly quiz","detail":"lectures 1.17","type":"Review","time":null,"done":false},{"id":"PHY-065","act":"Problem set","detail":"weekly, lectures 1.17","type":"Review","time":null,"done":false}]}]},{"name":"Modern physics · early quantum (review)","code":"2","topics":[{"id":"2.1","name":"Introduction to modern physics","conf":"","tasks":[{"id":"PHY-018","act":"Read","detail":"Taylor Preface","type":"Review","time":null,"done":false},{"id":"PHY-066","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"2.2","name":"Quantization of light","conf":"","tasks":[{"id":"PHY-019","act":"Read","detail":"Taylor 4.1–4.6","type":"Review","time":null,"done":false},{"id":"PHY-067","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-068","act":"Weekly quiz","detail":"lectures 2.1–2.2","type":"Review","time":null,"done":false},{"id":"PHY-069","act":"Problem set","detail":"weekly, lectures 2.1–2.2","type":"Review","time":null,"done":false}]},{"id":"2.3","name":"Quantization of atomic energy levels","conf":"","tasks":[{"id":"PHY-020","act":"Read","detail":"Taylor 5.1–5.9","type":"Review","time":null,"done":false},{"id":"PHY-070","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"2.4","name":"Matter waves and the wave function","conf":"","tasks":[{"id":"PHY-021","act":"Read","detail":"Taylor 6.1–6.4","type":"Review","time":null,"done":false},{"id":"PHY-071","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]},{"id":"2.5","name":"Wave packets and Fourier analysis","conf":"","tasks":[{"id":"PHY-022","act":"Read","detail":"Taylor 6.5–6.8","type":"Review","time":null,"done":false},{"id":"PHY-072","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false},{"id":"PHY-073","act":"Weekly quiz","detail":"lectures 2.3–2.5","type":"Review","time":null,"done":false},{"id":"PHY-074","act":"Problem set","detail":"weekly, lectures 2.3–2.5","type":"Review","time":null,"done":false}]},{"id":"2.6","name":"The uncertainty principle","conf":"","tasks":[{"id":"PHY-023","act":"Read","detail":"Taylor 6.9","type":"Review","time":null,"done":false},{"id":"PHY-075","act":"Post-lecture quiz","detail":"","type":"Review","time":null,"done":false}]}]},{"name":"Modern physics · Schrödinger equation","code":"2","topics":[{"id":"2.7","name":"The Schrödinger equation","conf":"","tasks":[{"id":"PHY-024","act":"Read","detail":"Taylor 7.5","type":"Study","time":null,"done":false},{"id":"PHY-076","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.8","name":"Particle in an infinite square well","conf":"","tasks":[{"id":"PHY-025","act":"Read","detail":"Taylor 7.6","type":"Study","time":null,"done":false},{"id":"PHY-077","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false},{"id":"PHY-078","act":"Weekly quiz","detail":"lectures 2.6–2.8","type":"Practice","time":null,"done":false},{"id":"PHY-079","act":"Problem set","detail":"weekly, lectures 2.6–2.8","type":"Practice","time":null,"done":false}]},{"id":"2.9","name":"Superposition and stationary states","conf":"","tasks":[{"id":"PHY-026","act":"Read","detail":"Taylor 7.11","type":"Study","time":null,"done":false},{"id":"PHY-080","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.10","name":"Potential step","conf":"","tasks":[{"id":"PHY-027","act":"Read","detail":"Taylor 7.7","type":"Study","time":null,"done":false},{"id":"PHY-081","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.11","name":"Potential barrier","conf":"","tasks":[{"id":"PHY-028","act":"Read","detail":"Taylor 7.10","type":"Study","time":null,"done":false},{"id":"PHY-082","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false},{"id":"PHY-083","act":"Weekly quiz","detail":"lectures 2.9–2.11","type":"Practice","time":null,"done":false},{"id":"PHY-084","act":"Problem set","detail":"weekly, lectures 2.9–2.11","type":"Practice","time":null,"done":false}]},{"id":"2.12","name":"Quantum tunneling","conf":"","tasks":[{"id":"PHY-029","act":"Read","detail":"Taylor 7.10","type":"Study","time":null,"done":false},{"id":"PHY-085","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]}]},{"name":"Modern physics · special relativity","code":"2","topics":[{"id":"2.13","name":"Introduction to special relativity","conf":"","tasks":[{"id":"PHY-030","act":"Read","detail":"Taylor 1.1–1.6","type":"Study","time":null,"done":false},{"id":"PHY-086","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.14","name":"Time dilation and length contraction","conf":"","tasks":[{"id":"PHY-031","act":"Read","detail":"Taylor 1.7–1.10","type":"Study","time":null,"done":false},{"id":"PHY-087","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false},{"id":"PHY-088","act":"Weekly quiz","detail":"lectures 2.12–2.14","type":"Practice","time":null,"done":false},{"id":"PHY-089","act":"Problem set","detail":"weekly, lectures 2.12–2.14","type":"Practice","time":null,"done":false}]},{"id":"2.15","name":"Lorentz transformations and Doppler shift","conf":"","tasks":[{"id":"PHY-032","act":"Read","detail":"Taylor 1.12–1.14","type":"Study","time":null,"done":false},{"id":"PHY-090","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.16","name":"Relativistic energy and momentum","conf":"","tasks":[{"id":"PHY-033","act":"Read","detail":"Taylor 2.1–2.4","type":"Study","time":null,"done":false},{"id":"PHY-091","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false}]},{"id":"2.17","name":"Conversion of mass to energy","conf":"","tasks":[{"id":"PHY-034","act":"Read","detail":"Taylor 2.5–2.6","type":"Study","time":null,"done":false},{"id":"PHY-092","act":"Post-lecture quiz","detail":"","type":"Practice","time":null,"done":false},{"id":"PHY-093","act":"Weekly quiz","detail":"lectures 2.15–2.17","type":"Practice","time":null,"done":false},{"id":"PHY-094","act":"Problem set","detail":"weekly, lectures 2.15–2.17","type":"Practice","time":null,"done":false}]}]},{"name":"Past exams","code":"","topics":[{"id":"PE","name":"Past exams","conf":"","tasks":[{"id":"PHY-095","act":"Past exam 1","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"PHY-096","act":"Past exam 2","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"PHY-097","act":"Past exam 3","detail":"add year / source","type":"Past exam","time":null,"done":false}]}]}]},{"id":"AER210","color":"#5AA9DD","exam":"2026-12-19T18:30","weight":1,"examDayH":0,"dayBeforeH":0,"sections":[{"name":"Multiple integrals (review)","code":"","topics":[{"id":"V1.1","name":"Integrals involving a parameter","conf":"","tasks":[{"id":"AER-053","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-054","act":"Video","detail":"1.2 Differentiation of an integral w.r.t. its parameter","type":"Review","time":"40:04","done":false},{"id":"AER-055","act":"Problems","detail":"Stewart 9 §15.1: 15, 21, 29, 31, 47; §15.2: 5, 23, 33, 39, 43, 59, 61, 65, 79","type":"Review","time":null,"done":false}]},{"id":"V1.3","name":"Formal definition of double integrals","conf":"","tasks":[{"id":"AER-056","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-057","act":"Problems","detail":"Stewart 9 §15.1: 4, 5, 7","type":"Review","time":null,"done":false}]},{"id":"V1.4","name":"Polar coordinates","conf":"","tasks":[{"id":"AER-058","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-059","act":"Problems","detail":"Stewart 9 §15.3: 9, 13, 21, 31, 35, 37, 41, 49, 50, 51","type":"Review","time":null,"done":false}]},{"id":"V1.5","name":"Applications of double integrals","conf":"","tasks":[{"id":"AER-060","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-061","act":"Problems","detail":"Stewart 9 §15.4: 1, 9, 11, 15, 17, 21","type":"Review","time":null,"done":false}]},{"id":"V1.6","name":"Surface area","conf":"","tasks":[{"id":"AER-062","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-063","act":"Problems","detail":"Stewart 9 §15.5: 5, 7, 9, 11, 23, 25","type":"Review","time":null,"done":false}]},{"id":"V1.7","name":"Triple integrals and applications","conf":"","tasks":[{"id":"AER-064","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-065","act":"Problems","detail":"Stewart 9 §15.6: 5, 17, 21, 31, 37, 39, 45, 47, 51, 59","type":"Review","time":null,"done":false}]},{"id":"V1.8","name":"Triple integrals in cylindrical and spherical coordinates","conf":"","tasks":[{"id":"AER-066","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-067","act":"Problems","detail":"Stewart 9 §15.7: 17, 23, 27, 29, 31; §15.8: 17, 23, 27, 31, 43, Roller Derby project","type":"Review","time":null,"done":false}]},{"id":"V1.9","name":"Taylor series in two variables","conf":"","tasks":[{"id":"AER-068","act":"Lecture notes","detail":"","type":"Review","time":null,"done":false}]},{"id":"V1.10","name":"Change of variables in multiple integrals: Jacobians","conf":"","tasks":[{"id":"AER-069","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-070","act":"Problems","detail":"Stewart 9 §15.9: 5, 13, 19, 21, 23, 25, 27","type":"Review","time":null,"done":false}]}]},{"name":"Vector calculus","code":"","topics":[{"id":"V2.1","name":"Line integrals","conf":"","tasks":[{"id":"AER-014","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-015","act":"Problems","detail":"Stewart 9 §16.2: 5, 11, 17, 21, 23, 31, 41, 43, 44, 54","type":"Review","time":null,"done":false}]},{"id":"V2.2","name":"Fundamental theorem for line integrals","conf":"","tasks":[{"id":"AER-016","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-017","act":"Problems","detail":"Stewart 9 §16.3: 7, 21, 23, 27, 33, 39","type":"Review","time":null,"done":false}]},{"id":"V2.3","name":"Green's theorem","conf":"","tasks":[{"id":"AER-018","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-019","act":"Problems","detail":"Stewart 9 §16.4: 3, 9, 11, 17, 23, 29, 34, 35","type":"Review","time":null,"done":false}]},{"id":"V2.4","name":"Parametric surfaces and surface area","conf":"","tasks":[{"id":"AER-020","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-021","act":"Problems","detail":"Stewart 9 §16.6: 13–18, 21, 25, 33, 39, 43, 45, 47, 49, 61, 63","type":"Review","time":null,"done":false}]},{"id":"V2.5","name":"Surface integrals","conf":"","tasks":[{"id":"AER-022","act":"Study","detail":"","type":"Review","time":null,"done":false},{"id":"AER-023","act":"Problems","detail":"Stewart 9 §16.7: 3, 5, 7, 15, 17, 23, 25, 29, 45, 47","type":"Review","time":null,"done":false}]},{"id":"V2.6","name":"Divergence and curl","conf":"","tasks":[{"id":"AER-024","act":"Study","detail":"","type":"Study","time":null,"done":false},{"id":"AER-025","act":"Problems","detail":"Stewart 9 §16.5: 5, 7, 11, 15, 23, 24, 27, 35, 39, 40","type":"Practice","time":null,"done":false}]},{"id":"V2.7","name":"Divergence theorem","conf":"","tasks":[{"id":"AER-026","act":"Study","detail":"","type":"Study","time":null,"done":false},{"id":"AER-027","act":"Problems","detail":"Stewart 9 §16.9: 3, 7, 9, 19, 31, 34","type":"Practice","time":null,"done":false}]},{"id":"V2.8","name":"Stokes' theorem","conf":"","tasks":[{"id":"AER-028","act":"Study","detail":"","type":"Study","time":null,"done":false},{"id":"AER-029","act":"Problems","detail":"Stewart 9 §16.8: 1, 5, 7, 19, 21, 23","type":"Practice","time":null,"done":false}]}]},{"name":"Dimensional analysis","code":"","topics":[{"id":"C1.1","name":"Dimensional analysis, part 1","conf":"","tasks":[{"id":"AER-011","act":"Video","detail":"Dimensional analysis part 1","type":"Study","time":"50:00","done":false}]},{"id":"C1.2","name":"Dimensional analysis, part 2","conf":"","tasks":[{"id":"AER-030","act":"Video","detail":"Dimensional analysis part 2","type":"Study","time":"50:00","done":false}]}]},{"name":"Introduction to fluid mechanics","code":"","topics":[{"id":"C2","name":"Introduction to fluid mechanics","conf":"","tasks":[{"id":"AER-031","act":"Video","detail":"Introduction  + extra video","type":"Study","time":"41:35 + 4:53","done":true},{"id":"AER-032","act":"Problems","detail":"EP: Chapter 2 problems","type":"Practice","time":null,"done":true}]}]},{"name":"Hydrostatics","code":"","topics":[{"id":"C3.1","name":"Hydrostatics part 1: pressure","conf":"","tasks":[{"id":"AER-033","act":"Video 1","detail":"Experiment, pressure, Pascal's law","type":"Study","time":"35:50","done":true},{"id":"AER-034","act":"Video 2","detail":"Pressure variation in a fluid at rest","type":"Study","time":"21:10","done":true},{"id":"AER-035","act":"Video 3","detail":"Example, measuring pressure","type":"Study","time":"27:07","done":true},{"id":"AER-036","act":"Problems","detail":"EP: Ch 3 instruments for measuring pressure; LN: Example 3, p. 61","type":"Practice","time":null,"done":true}]},{"id":"C3.2","name":"Hydrostatics part 2: forces on surfaces","conf":"","tasks":[{"id":"AER-037","act":"Video 1","detail":"Forces on a plane surface","type":"Study","time":"30:09","done":true},{"id":"AER-039","act":"↳  Problems","detail":"EP Ch 3 Examples 1–2 (planar); PAS Ch 2: 2.7, 2.10, 2.14, 2.17","type":"Practice","time":null,"done":true},{"id":"AER-038","act":"Video 2","detail":"Curved surface, integration","type":"Study","time":"32:08","done":true},{"id":"AER-040","act":"↳  Problems","detail":"EP curved-surface example; PAS Ch 2: 2.19, 2.20, 2.21, 2.25, 2.26","type":"Practice","time":null,"done":true},{"id":"AER-001","act":"Video 3","detail":"Curved surface, graphical approach","type":"Study","time":"21:40","done":true},{"id":"AER-002","act":"↳  Problems","detail":"LN example, pp. 89–90","type":"Practice","time":null,"done":true}]},{"id":"C3.3","name":"Hydrostatics part 3: buoyancy, rigid-body motion","conf":"","tasks":[{"id":"AER-003","act":"Video 1","detail":"Buoyancy and stability  + extra video","type":"Study","time":"34:40 + 1:00","done":true},{"id":"AER-006","act":"↳  Problems","detail":"PAS Ch 2: 2.29","type":"Practice","time":null,"done":true},{"id":"AER-041","act":"Video 2","detail":"Re-derivation of the hydrostatic equation","type":"Study","time":"06:35","done":true},{"id":"AER-004","act":"Video 3","detail":"Linear rigid-body motion","type":"Study","time":"13:33","done":true},{"id":"AER-007","act":"↳  Problems","detail":"EP Ch 3 linear rigid-body examples #1–3","type":"Practice","time":null,"done":true},{"id":"AER-005","act":"Video 4","detail":"Rotational rigid-body motion","type":"Study","time":"13:11","done":true},{"id":"AER-008","act":"↳  Problems","detail":"PAS Ch 2: 2.36, 2.37","type":"Practice","time":null,"done":true}]}]},{"name":"Flowing fluids","code":"","topics":[{"id":"C4.1","name":"Flowing fluids: fundamentals","conf":"","tasks":[{"id":"AER-009","act":"Video","detail":"Flowing fluids, some fundamentals","type":"Study","time":"32:31","done":true},{"id":"AER-042","act":"Problems","detail":"EP: Ch 4 part 1 streamline equation problem","type":"Practice","time":null,"done":false}]},{"id":"C4.2","name":"Conservation of mass, Euler and Bernoulli","conf":"","tasks":[{"id":"AER-010","act":"Video","detail":"Definitions, mass, Euler and Bernoulli","type":"Study","time":"56:04","done":true},{"id":"AER-043","act":"Problems","detail":"EP: Ch 4 part 2 continuity and Bernoulli; LN: pp. 153–154; PAS Ch 4: 4.5, 4.8, 4.12","type":"Practice","time":null,"done":false}]},{"id":"C4.3","name":"Reynolds transport theorem and momentum","conf":"","tasks":[{"id":"AER-012","act":"Video 1","detail":"RTT, continuity, momentum","type":"Study","time":"55:43","done":false},{"id":"AER-013","act":"Video 2","detail":"Momentum equation and examples","type":"Study","time":"50:36","done":false},{"id":"AER-044","act":"Problems","detail":"EP: Ch 4 part 3 momentum equation problems","type":"Practice","time":null,"done":false}]},{"id":"C5","name":"General forms of continuity","conf":"","tasks":[{"id":"AER-045","act":"Video","detail":"General forms of continuity","type":"Study","time":"43:08","done":false},{"id":"AER-046","act":"Problems","detail":"EP: Ch 5 general forms of continuity problems","type":"Practice","time":null,"done":false}]},{"id":"C6","name":"Open channel flows","conf":"","tasks":[{"id":"AER-047","act":"Lecture notes","detail":"","type":"Study","time":null,"done":false},{"id":"AER-048","act":"Problems","detail":"EP: Ch 6 open channel problems; LN: example p. 230","type":"Practice","time":null,"done":false}]},{"id":"C7","name":"Compressible flows","conf":"","tasks":[{"id":"AER-049","act":"Lecture notes","detail":"","type":"Study","time":null,"done":false},{"id":"AER-050","act":"Problems","detail":"EP: Ch 7 compressible flow problem","type":"Practice","time":null,"done":false}]},{"id":"C8","name":"Differential analysis of fluid flow","conf":"","tasks":[{"id":"AER-051","act":"Lecture notes","detail":"","type":"Study","time":null,"done":false},{"id":"AER-052","act":"Problems","detail":"LN: Ch 8 §2.2.1 (pp. 305–308) Bernoulli from Euler; EP: Ch 8 Navier-Stokes problem","type":"Practice","time":null,"done":false}]}]},{"name":"Past exams","code":"","topics":[{"id":"PE","name":"Past exams","conf":"","tasks":[{"id":"AER-071","act":"Past exam 1","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"AER-072","act":"Past exam 2","detail":"add year / source","type":"Past exam","time":null,"done":false},{"id":"AER-073","act":"Past exam 3","detail":"add year / source","type":"Past exam","time":null,"done":false}]}]}]}],"sessions":[{"date":"2026-12-03","course":"AER210","task":"AER-001","hours":0.4,"note":""},{"date":"2026-12-03","course":"AER210","task":"AER-003","hours":0.8,"note":""}],"settings":{"studyPerDay":11,"examCost":4,"nextShare":0.65,"dayStart":9.0,"dayEnd":23.0,"preBuffer":1,"typeHours":{"Study":1,"Practice":1.5,"Review":1,"Past exam":3,"Lab":1.5},"quizH":0.25}}</script>
+<script>
+"use strict";
+/* ============ constants & small helpers ============ */
+const KEY = "finals-workspace-v2", OLD_KEY = "finals-plan-v1", UI_KEY = "finals-workspace-ui-v2";
+const DOC_KEY = "finals-workspace-doc-v1", SYNC_CFG = "finals-sync-config", SYNC_META = "finals-sync-meta";
+const APP_BUILD = "2026-12-07.0146", SYNC_FORMAT = "finals-sync", SYNC_FORMAT_VERSION = 1;
+const SEED = document.getElementById("seed").textContent;
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOWL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const today = () => ymd(new Date());
+const diffDays = (a, b) => Math.round((fromYmd(b) - fromYmd(a)) / 864e5);
+const clock = d => `${d.getHours()}:${pad(d.getMinutes())}`;
+const shortDay = k => { const d = fromYmd(k); return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dayPhrase(k){ const r = relDay(k); return r === "Today" || r === "Tomorrow" || r === "Yesterday" ? r.toLowerCase() : r; }
+function relDay(k){ const n = diffDays(today(), k); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : shortDay(k); }
+function parseExam(s){
+  if (!s) return null; const [a, b] = String(s).split("T");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a)) return null;
+  const [y,m,d] = a.split("-").map(Number); const [hh,mm] = (b || "09:00").split(":").map(Number);
+  return new Date(y, m-1, d, hh || 0, mm || 0);
+}
+const examKey = c => { const e = parseExam(c.exam); return e ? ymd(e) : null; };
+// optional time estimate: "45m", "1.5h", "1h 30m", "40:04" (video mm:ss), "41:35 + 4:53", or a bare number of hours
+function estMin(v){
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "number") return v > 0 ? v * 60 : null;
+  const s = String(v).trim().toLowerCase(); if (!s) return null;
+  if (s.includes(":")) { let t = 0; for (const p of s.split("+")) { const [m, sec] = p.trim().split(":").map(Number); if (!isNaN(m)) t += m + (sec || 0) / 60; } return t > 0 ? t : null; }
+  const hm = /^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*m(?:in(?:utes?|s)?)?)?$/.exec(s);
+  if (hm && (hm[1] || hm[2])) { const t = (+hm[1] || 0) * 60 + (+hm[2] || 0); return t > 0 ? t : null; }
+  return /^\d*\.?\d+$/.test(s) && parseFloat(s) > 0 ? parseFloat(s) * 60 : null;
+}
+function fmtMin(m){ m = Math.round(m); if (m < 60) return `${m} min`; const h = Math.floor(m/60), r = m % 60; return r ? `${h} h ${r} min` : `${h} h`; }
+function fmtCd(ms){
+  const s = Math.max(0, Math.floor(ms/1000)), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (d ? `${d}d ` : "") + `${pad(h)}h ${pad(m)}m ${pad(x)}s`;
+}
+const hasCode = tp => tp.id !== tp.name && /\d/.test(tp.id);
+const topicLabel = tp => (hasCode(tp) ? tp.id + " " : "") + tp.name;
+
+const I = {
+  cal: `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.6h11M5.5 1.8v2.6M10.5 1.8v2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  pen: `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.6 10.7 3.9l1.6 1.6L4.6 13.2H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  x: `<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  plus: `<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  flag: `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 3 1.8 3h-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
+  chev: `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  check: `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
+/* ============ data: load, migrate, save ============ */
+function normalize(d){
+  d.app = "finals-workspace"; d.version = 2; d.courses = Array.isArray(d.courses) ? d.courses : [];
+  if (d.archive === undefined) d.archive = null;
+  for (const c of d.courses) { c.sections = c.sections || [];
+    for (const sec of c.sections) { sec.code = sec.code || ""; sec.topics = sec.topics || [];
+      for (const tp of sec.topics) { tp.review = !!tp.review; tp.tasks = tp.tasks || [];
+        for (const t of tp.tasks) { t.act = t.act ?? ""; t.detail = t.detail ?? ""; t.done = !!t.done; t.doneOn = t.doneOn || null; t.plannedFor = t.plannedFor || null; }
+        tp.tasks.forEach((t, i) => { if (typeof t.ord !== "number") t.ord = i; }); } } }
+  return d;
+}
+// previous planner (finals-plan-v1): keep content and ticks; move scheduling/scoring fields into an archive
+function migrateV1(old){
+  const archive = {source: OLD_KEY, archivedAt: new Date().toISOString(),
+    note: "Data from the previous planner that this workspace no longer uses: time log, scheduling settings, course weights, topic confidence and optional flags.",
+    sessions: old.sessions || [], settings: old.settings || null, anchor: old.anchor || null, courses: {}, topics: {}};
+  const courses = (old.courses || []).map(c => {
+    const {id, color, exam, sections, ...rest} = c;
+    if (Object.keys(rest).length) archive.courses[id] = rest;
+    return {id, color, exam, sections: (sections || []).map((sec, si) => ({name: sec.name, code: sec.code || "",
+      topics: (sec.topics || []).map(tp => {
+        const {id: tid, name, tasks, conf, optional, ...trest} = tp;
+        const ex = {}; if (conf) ex.conf = conf; if (typeof optional === "boolean") ex.optional = optional;
+        if (Object.keys(ex).length) archive.topics[`${id}/${si}/${tid}`] = ex;
+        return {...trest, id: tid, name, review: conf === "Low", tasks: (tasks || []).map(t => ({...t, doneOn: t.doneOn || null, plannedFor: null}))};
+      })}))};
+  });
+  return normalize({courses, archive});
+}
+const isV2 = d => d && d.version === 2 && Array.isArray(d.courses);
+function fromAny(d){
+  if (isV2(d)) return normalize(d);
+  if (d && d.format === SYNC_FORMAT && d.skeleton && d.doc && typeof d.doc === "object") {   // a finals-data.json from the sync repo (or its history)
+    const st = normalize({courses: [], archive: null}); unionSkeleton(st, d.skeleton); return applyDoc(st, {f: d.doc});
+  }
+  if (d && Array.isArray(d.courses)) return migrateV1(d);
+  return null;
+}
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e) {}
+  if (raw) {
+    try { const d = JSON.parse(raw); if (isV2(d)) return {d: normalize(d), src: "v2"}; } catch(e) {}
+    try { localStorage.setItem(`${KEY}-unreadable-${Date.now()}`, raw); } catch(e) {}   // never silently discard data we can't read
+  }
+  try { const r = localStorage.getItem(OLD_KEY); if (r) { const d = fromAny(JSON.parse(r)); if (d) return {d, src: "v1", note: "Brought over your ticks from the previous planner"}; } } catch(e) {}
+  return {d: fromAny(JSON.parse(SEED)), src: "seed"};
+}
+let saveOk = true;
+// write S first, then DOC: if a write is interrupted, the next launch re-stamps S against DOC and nothing is lost
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(DOC_KEY, JSON.stringify(DOC)); saveOk = true; } catch(e) { saveOk = false; } }
+// every local change: record changed fields with timestamps, store, then sync soon
+function save(opts = {}){
+  const n = stampDiff(!!opts.force);
+  persist();
+  if (n) { SYNC.seq++; META.dirty = true; saveMeta(); scheduleSync(); updateSyncUI(); }
+}
+function loadUI(){ try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && typeof u === "object") return {open: u.open || {}, filter: u.filter || "all"}; } catch(e) {} return {open: {}, filter: "all"}; }
+function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch(e) {} }
+
+const boot = load();
+let S = boot.d;
+let CFG = loadCfg(), META = loadMeta(), needRender = false;
+const SYNC = {busy: false, again: false, timer: null, retry: null, retryN: 0, err: null, lastAttempt: 0, seq: 0};
+let DOC = loadDoc();
+if (!DOC) DOC = initDoc(S);                                  // first run of the sync-capable version
+else if (boot.src !== "v2") applyDoc(S, DOC);                // plan data missing but field history present: rebuild from it
+else if (stampDiff(false)) { META.dirty = true; saveMeta(); } // edits made by an older copy of the app
+persist();
+let UI = loadUI();
+let route = parseRoute();
+let pop = null, editing = null, examEditing = false, picker = null, dayKey = today();
+
+/* ============ index ============ */
+const IDX = new Map(), COURSE = new Map();
+function reindex(){
+  IDX.clear(); COURSE.clear();
+  for (const c of S.courses) { COURSE.set(c.id, c);
+    c.sections.forEach((sec, si) => sec.topics.forEach((tp, ti) => tp.tasks.forEach(t => IDX.set(t.id, {c, sec, si, tp, ti, t})))); }
+}
+function stats(c){
+  let n = 0, d = 0, planned = 0, unplanned = 0;
+  for (const sec of c.sections) for (const tp of sec.topics) for (const t of tp.tasks) { n++; if (t.done) d++; else if (t.plannedFor) planned++; else unplanned++; }
+  return {n, d, planned, unplanned, pct: n ? Math.round(d / n * 100) : 0};
+}
+const rows = pred => [...IDX.values()].filter(pred);
+function nextExam(){ const now = new Date(); return S.courses.map(c => ({c, e: parseExam(c.exam)})).filter(x => x.e && x.e > now).sort((a, b) => a.e - b.e)[0] || null; }
+
+/* ============ routing ============ */
+function parseRoute(){
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  if (h === "plan") return {name: "plan"};
+  if (h === "countdown") return {name: "countdown"};
+  if (h.startsWith("course/")) return {name: "course", id: h.slice(7)};
+  return {name: "today"};
+}
+window.addEventListener("hashchange", () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); route = parseRoute(); pop = null; editing = null; examEditing = false; render(); window.scrollTo(0, 0); });
+
+/* ============ render ============ */
+function render(){ reindex(); renderSide(); renderMain(); renderPop(); if (picker) renderPickerList(); tick(); }
+
+function renderSide(){
+  const tk = today(), now = new Date();
+  const tRows = rows(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
+  const tDone = tRows.filter(r => r.t.done).length;
+  const courses = [...S.courses].sort((a, b) => (parseExam(a.exam) || Infinity) - (parseExam(b.exam) || Infinity));
+  const items = courses.map(c => {
+    const e = parseExam(c.exam), st = stats(c), past = e && e <= now;
+    const n = e ? diffDays(tk, ymd(e)) : null;
+    const left = !e ? "" : past ? "Done" : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `${n} days`;
+    return `<a href="#/course/${encodeURIComponent(c.id)}" class="${route.name === "course" && route.id === c.id ? "on" : ""}${past ? " past" : ""}" style="--c:${c.color}">
+      <span class="c-top"><span class="dot"></span><b>${esc(c.id)}</b><span class="dleft${!past && n !== null && n <= 2 ? " soon" : ""}">${left}</span></span>
+      <span class="c-date">${e ? `${DOW[e.getDay()]} ${MON[e.getMonth()]} ${e.getDate()} · ${clock(e)}` : "No exam date"}</span>
+      <span class="c-prog"><span class="bar"><i style="width:${st.pct}%"></i></span><span class="c-n">${st.d}/${st.n}</span></span></a>`;
+  }).join("");
+  const n = new Date();
+  lastSyncHTML = syncIndHTML();
+  $("#side").innerHTML = `<div class="brand"><b>Finals</b><span>${DOWL[n.getDay()]}, ${MONL[n.getMonth()]} ${n.getDate()}</span><div class="syncrow" id="syncind">${lastSyncHTML}</div></div>
+    <nav class="nav"><a href="#/countdown" class="${route.name === "countdown" ? "on" : ""}">Countdown</a>
+    <a href="#/today" class="${route.name === "today" ? "on" : ""}">Today<span class="n">${tRows.length ? `${tDone}/${tRows.length}` : ""}</span></a>
+    <a href="#/plan" class="${route.name === "plan" ? "on" : ""}">Study plan</a></nav>
+    <div class="side-lbl">Courses</div><div class="crs">${items}</div>
+    <div class="side-foot">${S.lastBackup ? `<span>Last export ${relDay(S.lastBackup).toLowerCase()}</span>` : ""}
+      <span class="row"><button data-act="backup">Export JSON</button><label for="restoreFile">Import JSON</label><button data-act="sync-open">Sync</button></span></div>`;
+}
+
+function renderMain(){
+  let html = saveOk ? "" : `<div class="banner">This browser is not saving changes. Download a backup before you close the page.</div>`;
+  if (route.name === "course" && !COURSE.has(route.id)) route = {name: "today"};
+  html += route.name === "countdown" ? viewCountdown() : route.name === "plan" ? viewPlan() : route.name === "course" ? viewCourse(COURSE.get(route.id)) : viewToday();
+  $("#main").innerHTML = html;
+  tick();
+}
+
+/* --- shared row --- */
+function row(r, mode, dayK){
+  const t = r.t, m = estMin(t.time), tk = today();
+  let ctx = "", acts = "";
+  if (mode === "plan") ctx = `<span class="ctx"><span class="ccode" style="--c:${r.c.color}">${esc(r.c.id)}</span>${esc(topicLabel(r.tp))}</span>`;
+  if (mode === "today") ctx = `<span class="ctx">${esc(topicLabel(r.tp))}</span>`;
+  if (mode === "course") {
+    let chip = "";
+    if (t.done) chip = t.doneOn ? `<span class="when doneon">Done ${diffDays(t.doneOn, tk) === 0 ? "today" : diffDays(t.doneOn, tk) === 1 ? "yesterday" : shortDay(t.doneOn)}</span>` : "";
+    else if (t.plannedFor) {
+      const ek = examKey(r.c), late = ek && t.plannedFor > ek;
+      chip = `<button class="when${t.plannedFor === tk ? " today" : t.plannedFor < tk ? " over" : late ? " late" : ""}" data-act="when" data-id="${esc(t.id)}" title="Change day">${relDay(t.plannedFor)}${late ? " · after exam" : ""}</button>`;
+    } else chip = `<button class="when add reveal" data-act="when" data-id="${esc(t.id)}">${I.cal}Plan</button>`;
+    acts = chip + `<button class="ic reveal" data-act="edit" data-id="${esc(t.id)}" title="Edit activity" aria-label="Edit activity">${I.pen}</button>`;
+  } else {
+    acts = `<button class="ic reveal" data-act="when" data-id="${esc(t.id)}" title="Move to another day" aria-label="Move to another day">${I.cal}</button>` +
+      (t.plannedFor === dayK ? `<button class="ic reveal" data-act="unplan" data-id="${esc(t.id)}" title="Remove from this day" aria-label="Remove from this day">${I.x}</button>` : `<span class="ic"></span>`);
+  }
+  return `<div class="task${t.done ? " done" : ""}" style="--c:${r.c.color}">
+    <input type="checkbox" class="cb" data-act="done" data-id="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="${esc(t.act + " " + t.detail)}">
+    <div class="tx"><span class="act">${esc(t.act)}</span>${t.detail ? ` <span class="det">${esc(t.detail)}</span>` : ""}${ctx}</div>
+    <span class="est">${m ? fmtMin(m) : ""}</span><div class="acts">${acts}</div></div>`;
+}
+function overdueBlock(){
+  const tk = today(), od = rows(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
+  if (!od.length) return "";
+  return `<section class="od"><div class="od-h">${od.length} unfinished from earlier days<button class="btn" data-act="overdue-today">Move all to today</button></div>
+    ${od.map(r => row(r, "plan", r.t.plannedFor)).join("")}</section>`;
+}
+function estTotal(list){ return list.reduce((a, r) => a + (r.t.done ? 0 : estMin(r.t.time) || 0), 0); }
+
+/* --- Today --- */
+function viewToday(){
+  const tk = today(), n = new Date(), nx = nextExam();
+  const list = rows(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
+  const done = list.filter(r => r.t.done).length, est = estTotal(list);
+  const head = `<div class="ph"><div><h1>Today</h1><p class="sub">${DOWL[n.getDay()]}, ${MONL[n.getMonth()]} ${n.getDate()}</p></div>
+    ${nx ? `<div class="nextx" style="--c:${nx.c.color}"><div class="k">Next exam · ${DOW[nx.e.getDay()]} ${MON[nx.e.getMonth()]} ${nx.e.getDate()}, ${clock(nx.e)}</div>
+      <div class="v"><b>${esc(nx.c.id)}</b><span class="cd" data-cd="${+nx.e}"></span></div></div>` : ""}</div>`;
+  const prog = list.length ? `<div class="prog"><span class="bar"><i style="width:${Math.round(done/list.length*100)}%"></i></span><span><b>${done}</b> of ${list.length} done${est ? ` · about ${fmtMin(est)} left` : ""}</span></div>` : "";
+  const groups = S.courses.map(c => [c, list.filter(r => r.c === c)]).filter(([, l]) => l.length).map(([c, l]) =>
+    `<section class="grp" style="--c:${c.color}"><div class="gh"><span class="gbar"></span><a href="#/course/${encodeURIComponent(c.id)}">${esc(c.id)}</a><span class="meta">${l.filter(r => r.t.done).length} of ${l.length}</span></div>
+     ${l.map(r => row(r, "today", tk)).join("")}</section>`).join("");
+  return head + prog + overdueBlock() + (groups || `<p class="empty">Nothing planned for today yet. Add activities here, or plan them from a course checklist.</p>`) +
+    `<div class="addrow"><button class="btn ghost" data-act="pick" data-date="${tk}">${I.plus}Add activities</button></div>`;
+}
+
+/* --- Countdown --- */
+function upcomingExams(){ const now = new Date(); return S.courses.map(c => ({c, e: parseExam(c.exam)})).filter(x => x.e && x.e > now).sort((a, b) => a.e - b.e); }
+function viewCountdown(){
+  const up = upcomingExams();
+  const fs = document.fullscreenEnabled ? `<button class="btn ghost" data-act="fullscreen">${document.fullscreenElement ? "Exit fullscreen" : "Fullscreen"}</button>` : "";
+  const head = `<div class="ph"><div><h1>Countdown</h1><p class="sub">${up.length ? `${up.length} ${up.length === 1 ? "exam" : "exams"} to go` : "No upcoming exams"}</p></div>${fs}</div>`;
+  if (!up.length) return head + `<p class="empty">Set exam dates on each course page.</p>`;
+  const nx = up[0], e = nx.e, href = `#/course/${encodeURIComponent(nx.c.id)}`;
+  const unit = (u, l) => `<span class="cdu"><span class="cdn" data-u="${u}">00</span><span class="cdl">${l}</span></span>`;
+  return head + `<section class="cdh" style="--c:${nx.c.color}">
+      <div class="cdh-k">Next exam</div>
+      <div class="cdh-c"><span class="dot"></span><a href="${href}">${esc(nx.c.id)}</a></div>
+      <div class="cdh-d">${DOWL[e.getDay()]}, ${MONL[e.getMonth()]} ${e.getDate()}, ${e.getFullYear()} at ${clock(e)}</div>
+      <div class="cdh-t" data-cdp="${+e}" role="timer" aria-label="Time until the ${esc(nx.c.id)} exam">${unit("d", "days")}${unit("h", "hours")}${unit("m", "minutes")}${unit("s", "seconds")}</div>
+    </section>
+    <section class="cdlist"><div class="cdlist-h">All upcoming exams</div>
+      ${up.map(x => `<div class="cdr" style="--c:${x.c.color}"><span class="gbar"></span><a class="cdr-c" href="#/course/${encodeURIComponent(x.c.id)}">${esc(x.c.id)}</a>
+        <span class="cdr-d">${DOWL[x.e.getDay()]}, ${MONL[x.e.getMonth()]} ${x.e.getDate()} · ${clock(x.e)}</span><span class="cd" data-cd="${+x.e}" role="timer"></span></div>`).join("")}
+    </section>`;
+}
+
+/* --- Study plan --- */
+function viewPlan(){
+  const tk = today(), now = new Date();
+  const exams = S.courses.map(c => ({c, e: parseExam(c.exam)})).filter(x => x.e);
+  let end = tk;
+  for (const x of exams) if (ymd(x.e) > end) end = ymd(x.e);
+  for (const r of IDX.values()) if (r.t.plannedFor && r.t.plannedFor > end) end = r.t.plannedFor;
+  const byDay = new Map();
+  for (const r of IDX.values()) if (r.t.plannedFor) { if (!byDay.has(r.t.plannedFor)) byDay.set(r.t.plannedFor, []); byDay.get(r.t.plannedFor).push(r); }
+  const unpl = S.courses.filter(c => { const e = parseExam(c.exam); return !(e && e <= now); }).map(c => [c, stats(c).unplanned]).filter(([, n]) => n);
+  let html = `<div class="ph"><div><h1>Study plan</h1><p class="sub">${shortDay(tk)} to ${shortDay(end)} · ${diffDays(tk, end) + 1} days</p></div></div>`;
+  if (unpl.length) html += `<div class="unpl">Not planned yet ${unpl.map(([c, n]) => `<a href="#/course/${encodeURIComponent(c.id)}" style="--c:${c.color}"><span class="dot"></span>${esc(c.id)} <b>${n}</b></a>`).join("")}</div>`;
+  html += overdueBlock();
+  for (let d = fromYmd(tk), k = tk; k <= end; d = addDays(d, 1), k = ymd(d)) {
+    const list = byDay.get(k) || [], dn = list.filter(r => r.t.done).length, est = estTotal(list);
+    const pills = exams.filter(x => ymd(x.e) === k).map(x => `<span class="xpill${x.e <= now ? " done" : ""}" style="--c:${x.c.color}">${esc(x.c.id)} exam · ${clock(x.e)}</span>`).join("");
+    const title = k === tk ? "Today" : k === ymd(addDays(fromYmd(tk), 1)) ? "Tomorrow" : "";
+    html += `<section class="pday${k === tk ? " is-today" : ""}${list.length ? "" : " empty"}">
+      <div class="pd-date"><span class="pd-dow">${DOW[d.getDay()]}</span><span class="pd-num">${d.getDate()}</span></div>
+      <div class="pd-body"><div class="pd-h">${title ? `<span class="pd-title">${title}</span>` : ""}${pills}
+        ${list.length ? `<span class="pd-meta">${dn} of ${list.length} done${est ? ` · about ${fmtMin(est)} left` : ""}</span>` : ""}
+        <button class="link" data-act="pick" data-date="${k}">+ Add</button></div>
+        ${list.map(r => row(r, "plan", k)).join("")}</div></section>`;
+  }
+  return html;
+}
+
+/* --- Course --- */
+function viewCourse(c){
+  const e = parseExam(c.exam), st = stats(c), past = e && e <= new Date(), f = UI.filter, tk = today();
+  const exam = examEditing ? (() => { const [d, t] = (c.exam || "T").split("T");
+      return `<span class="exform"><input type="date" id="exD" value="${esc(d)}" aria-label="Exam date"><input type="time" id="exT" value="${esc(t || "09:00")}" aria-label="Exam start">
+        <button class="btn" data-act="exam-save">Save</button><button class="btn ghost" data-act="exam-cancel">Cancel</button></span>`; })()
+    : `<span>${e ? `Exam ${DOWL[e.getDay()]}, ${MONL[e.getMonth()]} ${e.getDate()} at ${clock(e)}` : "No exam date"}</span>
+       ${e && !past ? `<span class="cd" data-cd="${+e}"></span>` : past ? `<span class="muted">finished</span>` : ""}
+       <button class="ic reveal" data-act="exam-edit" title="Change exam date" aria-label="Change exam date">${I.pen}</button>`;
+  let html = `<header class="ch" style="--c:${c.color}">
+    <div class="ch-row"><h1>${esc(c.id)}</h1><div class="ch-exam">${exam}</div></div>
+    <div class="ch-prog" style="--c:${c.color}"><span class="bar"><i style="width:${st.pct}%"></i></span><span><b>${st.d}</b> of ${st.n} done</span>
+      <span>${st.planned} planned · ${st.unplanned} not planned</span></div></header>
+    <div class="tools-row"><div class="seg" role="group" aria-label="Show">${[["all","All"],["remaining","Remaining"],["review","Needs review"]].map(([v, l]) =>
+      `<button data-act="filter" data-v="${v}" aria-pressed="${f === v}">${l}</button>`).join("")}</div>
+      <button class="link" data-act="expand" data-v="1">Expand all</button><button class="link" data-act="expand" data-v="0">Collapse all</button></div>`;
+  let shown = 0;
+  c.sections.forEach((sec, si) => {
+    const all = sec.topics.flatMap(tp => tp.tasks), dn = all.filter(t => t.done).length;
+    const tps = sec.topics.map((tp, ti) => ({tp, ti, tasks: f === "remaining" ? tp.tasks.filter(t => !t.done) : tp.tasks}))
+      .filter(x => f === "review" ? x.tp.review : f === "remaining" ? x.tasks.length || isEditingIn(c, si, x.ti) : true);
+    if (!tps.length && f !== "all") return;
+    shown++;
+    const key = `${c.id}|${si}`, complete = all.length > 0 && dn === all.length;
+    const open = f !== "all" || (UI.open[key] ?? !complete);
+    const merged = sec.topics.length === 1 && (sec.topics[0].name === sec.name || sec.topics[0].id === sec.name);
+    html += `<details class="sec${complete ? " complete" : ""}" data-key="${esc(key)}" ${open ? "open" : ""}>
+      <summary><span class="chev">${I.chev}</span>${sec.code ? `<span class="sec-code">${esc(sec.code)}</span>` : ""}<span class="sec-name">${esc(sec.name || "Activities")}</span>
+      ${merged ? topicTools(c, si, 0, sec.topics[0]) : ""}<span class="sec-n">${dn}/${all.length}</span><span class="bar sec-bar" style="--c:${c.color}"><i style="width:${all.length ? dn/all.length*100 : 0}%"></i></span></summary>`;
+    if (merged) html += `<div class="merged">${topicBody(c, si, tps[0])}</div>`;
+    else {
+      html += `<div class="sec-body">`;
+      for (const x of tps) {
+        const tp = x.tp, tk2 = `${c.id}|${si}|${x.ti}`, tdn = tp.tasks.filter(t => t.done).length, tcomp = tp.tasks.length > 0 && tdn === tp.tasks.length;
+        const topen = f !== "all" || isEditingIn(c, si, x.ti) || (UI.open[tk2] ?? !tcomp);
+        html += `<details class="topic${tcomp ? " complete" : ""}" data-key="${esc(tk2)}" ${topen ? "open" : ""}>
+          <summary><span class="chev">${I.chev}</span>${hasCode(tp) ? `<span class="tcode">${esc(tp.id)}</span>` : ""}<span class="tname">${esc(tp.name)}</span>
+          ${topicTools(c, si, x.ti, tp)}<span class="tn">${tdn}/${tp.tasks.length}</span></summary>
+          <div class="tp-body">${topicBody(c, si, x)}</div></details>`;
+      }
+      html += `</div>`;
+    }
+    html += `</details>`;
+  });
+  if (!shown) html += `<p class="empty">${f === "review" ? "No topics are marked as needing review. Use the flag on a topic to mark it." : "Everything in this course is done."}</p>`;
+  return html;
+}
+function isEditingIn(c, si, ti){
+  if (!editing) return false;
+  if (editing.startsWith("new:")) return editing === `new:${c.id}|${si}|${ti}`;
+  const r = IDX.get(editing); return !!r && r.c === c && r.si === si && r.ti === ti;
+}
+function topicTools(c, si, ti, tp){
+  const d = `data-c="${esc(c.id)}" data-s="${si}" data-t="${ti}"`;
+  return (tp.review ? `<button class="rflag" data-act="flag" ${d} title="Clear the review flag">Needs review</button>` : "") +
+    `<span class="tools">${tp.review ? "" : `<button class="ic reveal" data-act="flag" ${d} title="Mark as needs review" aria-label="Mark as needs review">${I.flag}</button>`}
+     <button class="ic reveal" data-act="tplan" ${d} title="Plan this topic's unfinished activities" aria-label="Plan topic">${I.cal}</button>
+     <button class="ic reveal" data-act="addtask" ${d} title="Add an activity" aria-label="Add activity">${I.plus}</button></span>`;
+}
+function topicBody(c, si, x){
+  let h = "";
+  for (const t of x.tasks) h += editing === t.id ? taskForm(c, si, x.ti, t) : row(IDX.get(t.id), "course");
+  if (editing === `new:${c.id}|${si}|${x.ti}`) h += taskForm(c, si, x.ti, null);
+  return h;
+}
+function taskForm(c, si, ti, t){
+  const v = t || {act: "", detail: "", time: ""};
+  return `<div class="tform" data-c="${esc(c.id)}" data-s="${si}" data-t="${ti}" data-id="${t ? esc(t.id) : ""}">
+    <input name="act" placeholder="Activity, e.g. Problems" value="${esc(v.act)}" aria-label="Activity">
+    <input name="detail" placeholder="Details, e.g. 5.5: 1–21 odd" value="${esc(v.detail)}" aria-label="Details">
+    <input name="time" placeholder="Estimate (optional)" value="${esc(v.time ?? "")}" aria-label="Time estimate">
+    <div class="row"><button class="btn" data-act="tsave">${t ? "Save" : "Add"}</button><button class="btn ghost" data-act="tcancel">Cancel</button>
+      <span class="hint">Estimate: 45m, 1.5h or a video length like 40:04</span>
+      ${t ? `<button class="btn danger" data-act="tdelete" data-id="${esc(t.id)}">Delete</button>` : ""}</div></div>`;
+}
+
+/* --- day popover --- */
+function renderPop(){
+  const el = $("#pop");
+  if (!pop) { el.hidden = true; return; }
+  const tk = today(), tg = pop.target;
+  let course, cur = null, n = 0;
+  if (tg.type === "task") { const r = IDX.get(tg.id); if (!r) { pop = null; el.hidden = true; return; } course = r.c; cur = r.t.plannedFor; }
+  else { course = COURSE.get(tg.c); n = course.sections[tg.s].topics[tg.t].tasks.filter(t => !t.done).length; }
+  const ek = examKey(course), allEnd = S.courses.map(examKey).filter(Boolean).sort().pop();
+  let end = ek && ek >= tk ? ek : allEnd && allEnd >= tk ? allEnd : ymd(addDays(new Date(), 6));
+  const days = []; for (let d = new Date(), k = tk; k <= end && days.length < 15; d = addDays(d, 1), k = ymd(d)) days.push(k);
+  const load = {}; for (const r of IDX.values()) if (!r.t.done && r.t.plannedFor) load[r.t.plannedFor] = (load[r.t.plannedFor] || 0) + 1;
+  const exOn = k => S.courses.filter(c => examKey(c) === k);
+  el.innerHTML = `<div class="pop-h">${tg.type === "topic" ? `Plan ${n} ${n === 1 ? "activity" : "activities"} for` : "Plan for"}</div>` +
+    days.map(k => { const xs = exOn(k);
+      return `<button class="pop-d${k === cur ? " cur" : ""}" data-act="assign" data-date="${k}"><span>${relDay(k)}</span>
+        <span class="r">${xs.map(c => `<span class="x" style="--c:${c.color}">${esc(c.id)}</span>`).join(" ")} ${load[k] ? load[k] + " planned" : ""}</span></button>`; }).join("") +
+    `<hr><label class="pop-o">Other day<input type="date" data-act="assign-input" min="${tk}"></label>` +
+    (cur || tg.type === "topic" ? `<hr><button class="pop-rm" data-act="assign" data-date="">Remove from plan</button>` : "");
+  el.hidden = false;
+  const a = pop.rect, w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.min(Math.max(8, a.right - w), innerWidth - w - 8), top = a.bottom + 6;
+  if (top + h > innerHeight - 8) top = Math.max(8, a.top - h - 6);
+  el.style.left = left + "px"; el.style.top = top + "px";
+}
+function openPop(btn, target){
+  const k = JSON.stringify(target);
+  if (pop && pop.key === k) { pop = null; renderPop(); return; }
+  pop = {target, key: k, rect: btn.getBoundingClientRect()}; renderPop();
+  const f = $("#pop .pop-d"); if (f) f.focus({preventScroll: true});
+}
+function assign(date){
+  if (!pop) return;
+  const tg = pop.target; pop = null; date = date || null;
+  if (tg.type === "task") {
+    const t = IDX.get(tg.id).t;
+    change(() => { t.plannedFor = date; }, route.name !== "course" ? (date ? `Moved to ${dayPhrase(date)}` : "Removed from the plan") : null);
+  } else {
+    const tasks = COURSE.get(tg.c).sections[tg.s].topics[tg.t].tasks.filter(t => !t.done);
+    change(() => { for (const t of tasks) t.plannedFor = date; }, date ? `${tasks.length} planned for ${dayPhrase(date)}` : `${tasks.length} removed from the plan`);
+  }
+}
+
+/* --- picker dialog --- */
+function openPicker(date){
+  const live = S.courses.filter(c => { const k = examKey(c); return k && k >= date && stats(c).n > stats(c).d; })
+    .sort((a, b) => parseExam(a.exam) - parseExam(b.exam));
+  picker = {date, course: live[0] ? live[0].id : "all", q: ""};
+  const dlg = $("#pk");
+  dlg.innerHTML = `<div class="pk-h"><div><div class="k">Add activities to</div><h2>${relDay(date)}${relDay(date) !== shortDay(date) ? `<span>${shortDay(date)}</span>` : ""}</h2></div>
+      <button class="ic" data-act="pk-close" aria-label="Close">${I.x}</button></div>
+    <div class="pk-f"><div class="pk-cs" id="pkcs"></div><input type="search" id="pkq" placeholder="Search activities, sections, topics" aria-label="Search"></div>
+    <div class="pk-l" id="pkl"></div>
+    <div class="pk-foot"><span id="pkn"></span><button class="btn" data-act="pk-close">Done</button></div>`;
+  renderPickerList();
+  dlg.showModal(); $("#pkq").focus();
+}
+function renderPickerList(){
+  const {date, course, q} = picker, qs = q.trim().toLowerCase();
+  $("#pkcs").innerHTML = [["all", "All courses", null], ...S.courses.map(c => [c.id, c.id, c.color])].map(([v, l, col]) =>
+    `<button class="pk-c" data-act="pk-c" data-v="${esc(v)}" aria-pressed="${course === v}" ${col ? `style="--c:${col}"` : ""}>${col ? `<span class="dot"></span>` : ""}${esc(l)}</button>`).join("");
+  let html = "";
+  for (const c of S.courses) {
+    if (course !== "all" && c.id !== course) continue;
+    c.sections.forEach((sec, si) => sec.topics.forEach((tp, ti) => {
+      const hay = `${c.id} ${sec.name} ${tp.id} ${tp.name}`.toLowerCase();
+      const ts = tp.tasks.filter(t => (!t.done || t.plannedFor === date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs)));
+      if (!ts.length) return;
+      const allOn = ts.every(t => t.plannedFor === date);
+      html += `<div class="pk-tp"><div class="pk-th"><span class="ccode" style="--c:${c.color}">${esc(c.id)}</span>${esc(topicLabel(tp))}${tp.review ? ` <span class="rflag">Needs review</span>` : ""}
+          <button class="link" data-act="pk-all" data-c="${esc(c.id)}" data-s="${si}" data-t="${ti}" data-on="${allOn ? 1 : 0}">${allOn ? "Remove all" : "Add all"}</button></div>` +
+        ts.map(t => { const on = t.plannedFor === date, m = estMin(t.time);
+          return `<button class="pk-t${on ? " on" : ""}" data-act="pk-t" data-id="${esc(t.id)}" aria-pressed="${on}"><span class="pk-box">${on ? I.check : ""}</span>
+            <span><span class="act">${esc(t.act)}</span>${t.detail ? ` <span class="det">${esc(t.detail)}</span>` : ""}</span>
+            <span class="n">${!on && t.plannedFor ? `on ${relDay(t.plannedFor)}` : ""}${m ? `${!on && t.plannedFor ? " · " : ""}${fmtMin(m)}` : ""}</span></button>`; }).join("") + `</div>`;
+    }));
+  }
+  const l = $("#pkl"), st = l.scrollTop;
+  l.innerHTML = html || `<p class="empty" style="padding:20px 6px">${qs ? "No unfinished activities match." : "Nothing left to plan here."}</p>`;
+  l.scrollTop = st;
+  const n = rows(r => r.t.plannedFor === date).length;
+  $("#pkn").textContent = `${n} ${n === 1 ? "activity" : "activities"} on ${dayPhrase(date)}`;
+}
+function closePicker(){ const d = $("#pk"); if (d.open) d.close(); picker = null; }
+$("#pk").addEventListener("close", () => { picker = null; });
+$("#pk").addEventListener("click", e => { if (e.target === e.currentTarget) closePicker(); });
+
+/* ============ mutations ============ */
+let toastTimer, undoFn = null;
+function toast(msg, undo){
+  const el = $("#toast");
+  el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button data-act="undo">Undo</button>` : ""}`;
+  el.hidden = false; undoFn = undo || null;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; undoFn = null; }, 5000);
+}
+function change(fn, msg){
+  const before = JSON.stringify(S);
+  fn(); save(); render();
+  if (msg) toast(msg, () => { S = normalize(JSON.parse(before)); save(); render(); });
+}
+// new IDs carry a random suffix so two devices adding activities offline never collide
+function nextId(c){
+  const counts = {}, re = /^(.*?)-(\d+)(?:-[a-z0-9]{2,8})?$/; let max = 0;
+  for (const r of IDX.values()) if (r.c === c) { const m = re.exec(r.t.id); if (m) counts[m[1]] = (counts[m[1]] || 0) + 1; }
+  const pre = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || c.id.slice(0, 3);
+  for (const id of IDX.keys()) { const m = re.exec(id); if (m && m[1] === pre) max = Math.max(max, +m[2]); }
+  let id; do { id = `${pre}-${String(++max).padStart(3, "0")}-${Math.random().toString(36).slice(2, 6)}`; } while (IDX.has(id) || DOC.f[`t|${id}|del`]);
+  return id;
+}
+function focusForm(){ const i = document.querySelector(".tform input"); if (i) { i.focus(); i.select(); } }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (pop && !e.target.closest("#pop") && !(b && (b.dataset.act === "when" || b.dataset.act === "tplan"))) { pop = null; renderPop(); }
+  if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (b.tagName === "BUTTON" && b.closest("summary")) e.preventDefault();
+  const tpOf = () => COURSE.get(b.dataset.c).sections[+b.dataset.s].topics[+b.dataset.t];
+  switch (a) {
+    case "undo": if (undoFn) { const f = undoFn; undoFn = null; $("#toast").hidden = true; f(); } break;
+    case "when": openPop(b, {type: "task", id}); break;
+    case "tplan": openPop(b, {type: "topic", c: b.dataset.c, s: +b.dataset.s, t: +b.dataset.t}); break;
+    case "assign": assign(b.dataset.date); break;
+    case "unplan": { const t = IDX.get(id).t, was = t.plannedFor; change(() => { t.plannedFor = null; }, `Removed from ${dayPhrase(was)}`); break; }
+    case "overdue-today": { const tk = today(), od = rows(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
+      change(() => { for (const r of od) r.t.plannedFor = tk; }, `${od.length} moved to today`); break; }
+    case "pick": openPicker(b.dataset.date); break;
+    case "pk-close": closePicker(); break;
+    case "pk-c": picker.course = b.dataset.v; renderPickerList(); break;
+    case "pk-t": { const t = IDX.get(id).t; t.plannedFor = t.plannedFor === picker.date ? null : picker.date; save(); render(); break; }
+    case "pk-all": { const on = b.dataset.on === "1", qs = picker.q.trim().toLowerCase(), c = COURSE.get(b.dataset.c), sec = c.sections[+b.dataset.s], tp = tpOf();
+      const hay = `${c.id} ${sec.name} ${tp.id} ${tp.name}`.toLowerCase();
+      for (const t of tp.tasks) if ((!t.done || t.plannedFor === picker.date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs))) t.plannedFor = on ? (t.plannedFor === picker.date ? null : t.plannedFor) : picker.date;
+      save(); render(); break; }
+    case "flag": { const tp = tpOf(); change(() => { tp.review = !tp.review; }); break; }
+    case "filter": UI.filter = b.dataset.v; saveUI(); renderMain(); break;
+    case "expand": { const c = COURSE.get(route.id), v = b.dataset.v === "1";
+      if (UI.filter !== "all") { UI.filter = "all"; }
+      c.sections.forEach((sec, si) => { UI.open[`${c.id}|${si}`] = v; sec.topics.forEach((tp, ti) => { UI.open[`${c.id}|${si}|${ti}`] = v; }); });
+      saveUI(); renderMain(); break; }
+    case "edit": editing = id; renderMain(); focusForm(); break;
+    case "addtask": { editing = `new:${b.dataset.c}|${b.dataset.s}|${b.dataset.t}`;
+      UI.open[`${b.dataset.c}|${b.dataset.s}`] = true; UI.open[`${b.dataset.c}|${b.dataset.s}|${b.dataset.t}`] = true; renderMain(); focusForm(); break; }
+    case "tcancel": editing = null; renderMain(); break;
+    case "tsave": saveForm(b.closest(".tform")); break;
+    case "tdelete": { const r = IDX.get(id); editing = null; change(() => { r.tp.tasks.splice(r.tp.tasks.indexOf(r.t), 1); }, `Deleted “${r.t.act}${r.t.detail ? " " + r.t.detail : ""}”`); break; }
+    case "exam-edit": examEditing = true; renderMain(); $("#exD").focus(); break;
+    case "exam-cancel": examEditing = false; renderMain(); break;
+    case "exam-save": saveExam(); break;
+    case "backup": backup(); break;
+    case "sync-open": openSyncDlg(); break;
+    case "sync-close": $("#syncdlg").close(); break;
+    case "sync-now": if (cfgReady()) { SYNC.retryN = 0; sync(true); } else openSyncDlg(); break;
+    case "sync-connect": connectSync(); break;
+    case "sync-disconnect": disconnectSync(); break;
+    case "fullscreen": if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else $("#main").requestFullscreen().catch(() => {}); break;
+  }
+});
+function saveForm(f){
+  const val = n => f.querySelector(`[name=${n}]`).value.trim();
+  if (!val("act")) { f.querySelector("[name=act]").focus(); return; }
+  const tp = COURSE.get(f.dataset.c).sections[+f.dataset.s].topics[+f.dataset.t];
+  const tm = val("time"), time = tm && estMin(tm) ? tm : null;
+  editing = null;
+  if (f.dataset.id) { const t = tp.tasks.find(t => t.id === f.dataset.id); change(() => Object.assign(t, {act: val("act"), detail: val("detail"), time})); }
+  else { const c = COURSE.get(f.dataset.c), type = tp.tasks.length ? tp.tasks[tp.tasks.length - 1].type : "Study";
+    const ord = tp.tasks.reduce((m, t) => Math.max(m, t.ord ?? 0), -1) + 1;
+    change(() => tp.tasks.push({id: nextId(c), act: val("act"), detail: val("detail"), type, time, done: false, doneOn: null, plannedFor: null, ord})); }
+}
+function saveExam(){
+  const c = COURSE.get(route.id), d = $("#exD").value, t = $("#exT").value || "09:00";
+  examEditing = false; change(() => { c.exam = d ? `${d}T${t}` : ""; });
+}
+function backup(){
+  S.lastBackup = today(); save();
+  const blob = new Blob([JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1)], {type: "application/json"});
+  const u = URL.createObjectURL(blob), l = document.createElement("a");
+  l.href = u; l.download = `finals-backup-${today()}.json`; document.body.appendChild(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 1500); render();
+}
+document.addEventListener("change", e => {
+  const el = e.target, a = el.dataset.act;
+  if (a === "done") {
+    const t = IDX.get(el.dataset.id).t, prev = {done: t.done, doneOn: t.doneOn};
+    t.done = el.checked; t.doneOn = el.checked ? today() : null; save(); render();
+    if (el.checked && route.name === "course" && UI.filter === "remaining") toast(`Done: ${t.act}`, () => { Object.assign(t, prev); save(); render(); });
+  }
+  if (a === "assign-input" && el.value) assign(el.value);
+  if (el.id === "restoreFile") {
+    const file = el.files[0]; el.value = ""; if (!file) return;
+    file.text().then(txt => {
+      const d = fromAny(JSON.parse(txt)); if (!d) throw new Error("not a backup");
+      const before = JSON.stringify(S); S = d; save({force: true}); render();
+      toast(cfgReady() ? "Imported · syncing as the newest version" : "Imported", () => { S = normalize(JSON.parse(before)); save(); render(); });
+    }).catch(() => toast("That file isn't an export or data file from this planner."));
+  }
+});
+document.addEventListener("input", e => { if (e.target.id === "pkq") { picker.q = e.target.value; renderPickerList(); } });
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.key || UI.filter !== "all") return;
+  UI.open[d.dataset.key] = d.open; saveUI();
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.closest(".tform") && e.target.tagName === "INPUT") { e.preventDefault(); saveForm(e.target.closest(".tform")); }
+  if (e.key === "Enter" && e.target.closest(".exform")) { e.preventDefault(); saveExam(); }
+  if (e.key === "Escape") {
+    if (pop) { pop = null; renderPop(); return; }
+    if (picker) return;
+    if (editing || examEditing) { editing = null; examEditing = false; renderMain(); }
+  }
+});
+window.addEventListener("scroll", () => { if (pop) { pop = null; renderPop(); } }, {passive: true});
+window.addEventListener("resize", () => { if (pop) { pop = null; renderPop(); } });
+document.addEventListener("fullscreenchange", () => { if (route.name === "countdown") renderMain(); });
+window.addEventListener("storage", e => {
+  if (e.key === KEY || e.key === DOC_KEY) {
+    try { const d = JSON.parse(localStorage.getItem(KEY)), doc = JSON.parse(localStorage.getItem(DOC_KEY));
+      if (isV2(d)) S = normalize(d); if (doc && doc.f) DOC = doc; refreshAfterRemote(); } catch(_) {}
+  }
+  if (e.key === SYNC_CFG) { CFG = loadCfg(); updateSyncUI(); }
+  if (e.key === SYNC_META) { META = loadMeta(); updateSyncUI(); }
+});
+document.addEventListener("focusout", () => setTimeout(() => { if (needRender && !isTyping()) { needRender = false; render(); } }, 0));
+
+/* ============ sync: field-level merge through a private GitHub repo ============
+   Every mutable field (task done/planned/text/order, topic flags, exam dates) is stored as
+   key -> [timestamp, value] in DOC. Merging two devices takes the newer timestamp per key, so
+   edits to different fields never overwrite each other; deletions are kept as tombstones.
+   The merge is commutative and idempotent, so retries and interrupted syncs are always safe. */
+function same(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
+function wins(a, b){ return a[0] > b[0] || (a[0] === b[0] && JSON.stringify(a[1]) > JSON.stringify(b[1])); }
+function nextStamp(){ const t = Math.max(Date.now(), (DOC.clock || 0) + 1); DOC.clock = t; return t; }
+
+function flatten(st){
+  const f = {};
+  for (const c of st.courses) {
+    for (const k in c) if (k !== "id" && k !== "sections" && c[k] !== undefined) f[`c|${c.id}|${k}`] = c[k];
+    c.sections.forEach((sec, si) => sec.topics.forEach(tp => {
+      for (const k in tp) if (k !== "id" && k !== "name" && k !== "tasks" && tp[k] !== undefined) f[`p|${c.id}|${si}|${tp.id}|${k}`] = tp[k];
+      for (const t of tp.tasks) {
+        f[`t|${t.id}|del`] = false; f[`t|${t.id}|loc`] = [c.id, si, tp.id];
+        for (const k in t) if (k !== "id" && t[k] !== undefined) f[`t|${t.id}|${k}`] = t[k];
+      }
+    }));
+  }
+  return f;
+}
+// rebuild every task list (and course/topic fields) from DOC onto the course skeleton
+function applyDoc(st, doc){
+  const f = doc.f, tasks = new Map(), cf = new Map(), pf = new Map(), where = new Map();
+  for (const k in f) {
+    const j = k.lastIndexOf("|"), head = k.slice(0, j), fld = k.slice(j + 1), v = f[k][1];
+    if (k.startsWith("t|")) { const id = head.slice(2); let o = tasks.get(id); if (!o) tasks.set(id, o = {id}); o[fld] = v; }
+    else if (k.startsWith("c|")) { if (!cf.has(head)) cf.set(head, {}); cf.get(head)[fld] = v; }
+    else if (k.startsWith("p|")) { if (!pf.has(head)) pf.set(head, {}); pf.get(head)[fld] = v; }
+  }
+  for (const c of st.courses) {
+    Object.assign(c, cf.get(`c|${c.id}`) || {});
+    c.sections.forEach((sec, si) => sec.topics.forEach(tp => {
+      Object.assign(tp, pf.get(`p|${c.id}|${si}|${tp.id}`) || {}); tp.tasks = [];
+      where.set(JSON.stringify([c.id, si, tp.id]), tp);
+    }));
+  }
+  for (const o of tasks.values()) {
+    if (o.del === true || !Array.isArray(o.loc)) continue;
+    const tp = where.get(JSON.stringify(o.loc)); if (!tp) continue;     // stays in DOC until its topic exists
+    const {del, loc, ...t} = o; tp.tasks.push(t);
+  }
+  for (const tp of where.values()) tp.tasks.sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return normalize(st);
+}
+// first run: values identical to the built-in starting data get timestamp 0, anything you changed gets "now",
+// so a fresh device can never overwrite real progress
+function initDoc(st){
+  const base = flatten(fromAny(JSON.parse(SEED))), cur = flatten(st), now = Date.now(), f = {};
+  for (const k in base) f[k] = [0, base[k]];
+  for (const k in cur) if (!(k in base) || !same(base[k], cur[k])) f[k] = [now, cur[k]];
+  for (const k in base) if (k.startsWith("t|") && k.endsWith("|del") && !(k in cur)) f[k] = [now, true];
+  return {v: 1, clock: now, f};
+}
+function loadDoc(){ try { const d = JSON.parse(localStorage.getItem(DOC_KEY)); return d && d.f && typeof d.f === "object" ? d : null; } catch(e) { return null; } }
+// compare S with DOC and timestamp whatever changed; returns the number of changed fields
+function stampDiff(force){
+  const flat = flatten(S), f = DOC.f, placeable = new Set();
+  let n = 0, now = null; const ts = () => now ?? (now = nextStamp());
+  for (const c of S.courses) c.sections.forEach((sec, si) => sec.topics.forEach(tp => placeable.add(JSON.stringify([c.id, si, tp.id]))));
+  for (const k in flat) if (force || !f[k] || !same(f[k][1], flat[k])) { f[k] = [ts(), flat[k]]; n++; }
+  for (const k in f) {
+    if (k in flat || !k.startsWith("t|")) continue;
+    const j = k.lastIndexOf("|"), id = k.slice(2, j), fld = k.slice(j + 1);
+    if (`t|${id}|del` in flat) { if (fld !== "loc" && f[k][1] !== null) { f[k] = [ts(), null]; n++; } }   // field cleared
+    else if (fld === "del" && f[k][1] !== true) {                                                            // task deleted
+      const loc = f[`t|${id}|loc`]; if (loc && placeable.has(JSON.stringify(loc[1]))) { f[k] = [ts(), true]; n++; }
+    }
+  }
+  return n;
+}
+function mergeInto(local, remote){
+  let changed = false, ahead = 0, maxT = 0;
+  for (const k in remote) {
+    const r = remote[k]; if (!Array.isArray(r) || r.length !== 2 || typeof r[0] !== "number") continue;
+    if (r[0] > maxT) maxT = r[0];
+    const l = local[k];
+    if (!l || wins(r, l)) { if (!l || !same(l[1], r[1])) changed = true; local[k] = r; }
+  }
+  for (const k in local) { const r = remote[k]; if (!r || wins(local[k], r)) ahead++; }
+  return {changed, ahead, maxT};
+}
+function skeleton(st){
+  return {courses: st.courses.map(c => ({id: c.id, sections: c.sections.map(s => { const {topics, ...rest} = s; return {...rest, topics: topics.map(tp => ({id: tp.id, name: tp.name}))}; })})),
+    archive: st.archive ?? null};
+}
+function unionSkeleton(st, sk){
+  if (!sk || !Array.isArray(sk.courses)) return false;
+  let ch = false;
+  for (const rc of sk.courses) {
+    let lc = st.courses.find(c => c.id === rc.id);
+    if (!lc) { st.courses.push(lc = {id: rc.id, color: "#8A8D93", exam: "", sections: []}); ch = true; }
+    (rc.sections || []).forEach((rs, si) => {
+      let ls = lc.sections[si];
+      if (!ls) { const {topics, ...rest} = rs; lc.sections[si] = ls = {...rest, topics: []}; ch = true; }
+      for (const rt of rs.topics || []) if (!ls.topics.some(t => t.id === rt.id)) { ls.topics.push({id: rt.id, name: rt.name, review: false, tasks: []}); ch = true; }
+    });
+  }
+  const ra = JSON.stringify(sk.archive ?? null), la = JSON.stringify(st.archive ?? null);   // archive: deterministic pick so devices converge
+  if (sk.archive && ra !== la && (!st.archive || ra < la)) { st.archive = sk.archive; ch = true; }
+  return ch;
+}
+function remoteLacks(st, sk){
+  if (!sk || !Array.isArray(sk.courses) || JSON.stringify(sk.archive ?? null) !== JSON.stringify(st.archive ?? null)) return true;
+  for (const c of st.courses) {
+    const rc = sk.courses.find(x => x.id === c.id); if (!rc) return true;
+    for (let si = 0; si < c.sections.length; si++) {
+      const rs = (rc.sections || [])[si]; if (!rs) return true;
+      for (const tp of c.sections[si].topics) if (!(rs.topics || []).some(t => t.id === tp.id)) return true;
+    }
+  }
+  return false;
+}
+// one field per line, keys sorted: GitHub history shows exactly which fields changed
+function serializeRemote(){
+  const head = {app: "finals-workspace", format: SYNC_FORMAT, formatVersion: SYNC_FORMAT_VERSION, updatedAt: new Date().toISOString(), updatedBy: deviceLabel(), appBuild: APP_BUILD};
+  return "{\n" + Object.entries(head).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)},`).join("\n") +
+    `\n"skeleton":${JSON.stringify(skeleton(S))},\n"doc":{\n` +
+    Object.keys(DOC.f).sort().map(k => `${JSON.stringify(k)}:${JSON.stringify(DOC.f[k])}`).join(",\n") + "\n}\n}\n";
+}
+function b64encode(str){ const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64decode(b64){ const bin = atob(String(b64).replace(/\s/g, "")), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
+
+/* --- config & status persistence (token lives only here, in this browser) --- */
+function loadCfg(){ try { const c = JSON.parse(localStorage.getItem(SYNC_CFG)); return c && typeof c === "object" ? c : null; } catch(e) { return null; } }
+function saveCfg(){ try { CFG ? localStorage.setItem(SYNC_CFG, JSON.stringify(CFG)) : localStorage.removeItem(SYNC_CFG); } catch(e) {} }
+function loadMeta(){ try { const m = JSON.parse(localStorage.getItem(SYNC_META)); return m && typeof m === "object" ? m : {}; } catch(e) { return {}; } }
+function saveMeta(){ try { localStorage.setItem(SYNC_META, JSON.stringify(META)); } catch(e) {} }
+function cfgReady(){ return !!(CFG && CFG.owner && CFG.repo && CFG.token); }
+function deviceLabel(){
+  const ua = navigator.userAgent;
+  const kind = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "device";
+  const br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
+  const app = window.matchMedia && matchMedia("(display-mode: standalone)").matches ? " app" : location.protocol === "file:" ? " file" : "";
+  return `${kind} ${br}${app}`.replace(/\s+/g, " ").trim();
+}
+
+/* --- GitHub contents API --- */
+class SyncErr extends Error { constructor(kind, msg, fatal = false, wait = 0){ super(msg); this.kind = kind; this.fatal = fatal; this.wait = wait; } }
+function repoLabel(){ return `${CFG.owner}/${CFG.repo}`; }
+function filePath(){ return (CFG.path || "finals-data.json").replace(/^\/+/, ""); }
+function contentsUrl(){ return `https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}/contents/${filePath().split("/").map(encodeURIComponent).join("/")}`; }
+async function ghFetch(method, url, body, accept){
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+  let res;
+  try {
+    res = await fetch(url, {method, cache: "no-store", signal: ctrl.signal, body,
+      headers: {"Authorization": `Bearer ${CFG.token}`, "Accept": accept || "application/vnd.github+json", ...(body ? {"Content-Type": "application/json"} : {})}});
+  } catch (e) {
+    throw navigator.onLine === false ? new SyncErr("offline", "You're offline.") : new SyncErr("network", "Couldn't reach GitHub.");
+  } finally { clearTimeout(timer); }
+  if (res.status === 401) throw new SyncErr("auth", "GitHub rejected the token: it has expired, was revoked, or was pasted incorrectly. Create a new one and paste it below.", true);
+  if (res.status === 403 || res.status === 429) {
+    const rem = res.headers.get("x-ratelimit-remaining"), reset = +res.headers.get("x-ratelimit-reset"), ra = +res.headers.get("retry-after");
+    if (res.status === 429 || rem === "0" || ra) throw new SyncErr("rate", "GitHub's rate limit was reached.", false, ra ? ra * 1000 : reset ? Math.max(30000, reset * 1000 - Date.now()) : 60000);
+    throw new SyncErr("perm", `The token can't write to ${repoLabel()}. Give it access to this repository with Contents: Read and write.`, true);
+  }
+  if (res.status >= 500) throw new SyncErr("server", `GitHub returned an error (${res.status}).`);
+  const exp = res.headers.get("github-authentication-token-expiration"); if (exp) META.tokenExp = exp;
+  return res;
+}
+async function ghGet(){
+  const url = contentsUrl() + (CFG.branch ? `?ref=${encodeURIComponent(CFG.branch)}` : "");
+  const res = await ghFetch("GET", url);
+  if (res.status === 404 || res.status === 409) return null;                  // no file yet (or empty repository)
+  if (!res.ok) throw new SyncErr("http", `GitHub returned ${res.status} while reading ${filePath()}.`);
+  const j = await res.json();
+  if (Array.isArray(j) || j.type !== "file") throw new SyncErr("badfile", `${filePath()} in ${repoLabel()} is a folder, not a data file. Choose another file path.`, true);
+  let text;
+  if (j.content) text = b64decode(j.content);
+  else { const r2 = await ghFetch("GET", url, undefined, "application/vnd.github.raw+json"); if (!r2.ok) throw new SyncErr("http", `GitHub returned ${r2.status} while reading ${filePath()}.`); text = await r2.text(); }
+  let data; try { data = JSON.parse(text); } catch (e) { data = null; }
+  if (!data || data.format !== SYNC_FORMAT || !data.doc || typeof data.doc !== "object")
+    throw new SyncErr("badfile", `${filePath()} in ${repoLabel()} isn't a Finals data file, so it was left untouched. Choose another file path.`, true);
+  return {sha: j.sha, data};
+}
+async function ghPut(text, sha, changes){
+  const body = {message: `Sync from ${deviceLabel()}${changes ? ` (${changes} field${changes === 1 ? "" : "s"})` : ""}`, content: b64encode(text)};
+  if (sha) body.sha = sha; if (CFG.branch) body.branch = CFG.branch;
+  const res = await ghFetch("PUT", contentsUrl(), JSON.stringify(body));
+  if (res.status === 409) return "conflict";
+  if (res.status === 422) { let m = ""; try { m = (await res.json()).message || ""; } catch(e) {} if (/sha/i.test(m)) return "conflict"; throw new SyncErr("http", `GitHub refused the update: ${m || "422"}.`, true); }
+  if (res.status === 404) throw new SyncErr("access", `Can't find ${repoLabel()}${CFG.branch ? ` (branch ${CFG.branch})` : ""}, or the token has no access to it.`, true);
+  if (!res.ok) throw new SyncErr("http", `GitHub returned ${res.status} while saving.`);
+  return "ok";
+}
+
+/* --- the sync loop --- */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function scheduleSync(ms = 1500){ if (!cfgReady()) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => sync(), ms); }
+async function sync(manual = false){
+  if (!cfgReady()) { updateSyncUI(); return; }
+  if (SYNC.busy) { SYNC.again = true; return; }
+  if (!manual && SYNC.err && SYNC.err.fatal) return;              // waits for you to fix settings or press Sync
+  if (navigator.onLine === false) { SYNC.err = new SyncErr("offline", "You're offline."); updateSyncUI(); return; }
+  SYNC.busy = true; SYNC.err = null; SYNC.lastAttempt = Date.now();
+  clearTimeout(SYNC.timer); clearTimeout(SYNC.retry); updateSyncUI();
+  let pulled = false;
+  try {
+    for (let attempt = 0; ; attempt++) {
+      if (attempt >= 5) throw new SyncErr("busy", "The data file kept changing during sync.");
+      const remote = await ghGet();
+      let ahead = Object.keys(DOC.f).length, push = true;
+      if (remote) {
+        const d = remote.data;
+        if ((+d.formatVersion || 1) > SYNC_FORMAT_VERSION) throw new SyncErr("format", "The data in GitHub was saved by a newer version of the app. Reload this page to get the update, then sync again.", true);
+        const skCh = unionSkeleton(S, d.skeleton);
+        const r = mergeInto(DOC.f, d.doc);
+        DOC.clock = Math.max(DOC.clock || 0, r.maxT);
+        if (r.changed || skCh) { applyDoc(S, DOC); pulled = true; }
+        persist();
+        ahead = r.ahead; push = ahead > 0 || remoteLacks(S, d.skeleton);
+      }
+      if (!push) { META.dirty = false; break; }
+      const seq = SYNC.seq;
+      const res = await ghPut(serializeRemote(), remote && remote.sha, ahead);
+      if (res === "conflict") { await sleep(250 * (attempt + 1)); continue; }   // someone else saved first: re-read and merge
+      if (SYNC.seq === seq) META.dirty = false;
+      break;
+    }
+    META.lastSync = Date.now(); META.lastError = null; SYNC.retryN = 0; saveMeta();
+  } catch (e) {
+    const err = e instanceof SyncErr ? e : new SyncErr("unknown", `Sync stopped: ${e && e.message || e}`);
+    SYNC.err = err; META.lastError = {kind: err.kind, msg: err.message, at: Date.now()}; saveMeta();
+    if (!err.fatal && err.kind !== "offline") SYNC.retry = setTimeout(() => sync(), err.wait || Math.min(300000, 15000 * 2 ** SYNC.retryN++));
+  } finally {
+    SYNC.busy = false;
+    if (pulled) refreshAfterRemote();
+    updateSyncUI();
+    if (SYNC.again) { SYNC.again = false; scheduleSync(300); }
+  }
+}
+function isTyping(){ const a = document.activeElement; return !!(a && a.matches && a.matches(".tform input, .exform input, #pkq, #pop input")); }
+function refreshAfterRemote(){
+  if (undoFn) { undoFn = null; $("#toast").hidden = true; }      // an undo snapshot would roll back the merged data
+  reindex();
+  if (isTyping()) { needRender = true; return; }
+  render();
+}
+function startSync(){
+  window.addEventListener("online", () => { SYNC.retryN = 0; if (SYNC.err && !SYNC.err.fatal) SYNC.err = null; sync(); });
+  window.addEventListener("offline", updateSyncUI);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { if (cfgReady() && Date.now() - SYNC.lastAttempt > 3000) sync(); else updateSyncUI(); }
+    else if (cfgReady() && META.dirty) sync();                      // flush before the app is backgrounded
+  });
+  setInterval(() => { if (document.visibilityState === "visible" && cfgReady() && !SYNC.busy && Date.now() - SYNC.lastAttempt > 5 * 60000) sync(); }, 60000);
+  if (cfgReady()) sync(); else updateSyncUI();
+}
+
+/* --- status indicator and settings --- */
+function ago(t){ const s = (Date.now() - t) / 1000; if (s < 45) return "just now"; if (s < 3600) return `${Math.round(s / 60)} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`; return shortDay(ymd(new Date(t))); }
+function syncState(){
+  if (!cfgReady()) return {cls: "off", short: "Saved on this device", long: "Sync is off. Your plan is saved in this browser only."};
+  if (SYNC.busy) return {cls: "busy", short: "Syncing…", long: `Syncing with ${repoLabel()}…`};
+  const e = SYNC.err;
+  if (navigator.onLine === false || (e && e.kind === "offline"))
+    return {cls: "warn", short: META.dirty ? "Offline · saved here" : "Offline", long: META.dirty ? "You're offline. Your changes are saved on this device and will sync when you reconnect." : "You're offline. Everything had synced before you went offline."};
+  if (e && e.fatal) return {cls: "err", short: e.kind === "auth" ? "Sync paused · token" : "Sync paused", long: e.message};
+  if (e) return {cls: "warn", short: "Sync failed · retrying", long: `${e.message} Your changes are safe on this device and sync will retry automatically.`};
+  if (META.dirty) return {cls: "warn", short: "Unsynced changes", long: "Changes are saved on this device and waiting to sync."};
+  return {cls: "ok", short: META.lastSync ? `Synced ${ago(META.lastSync)}` : "Connected", long: META.lastSync ? `Synced with ${repoLabel()} ${ago(META.lastSync)}.` : `Connected to ${repoLabel()}.`};
+}
+let lastSyncHTML = "";
+function syncIndHTML(){
+  const st = syncState();
+  return `<button class="sync-st" data-act="sync-open" title="${esc(st.long)}"><span class="sdot ${st.cls}"></span><span class="sync-tx">${esc(st.short)}</span></button>` +
+    (cfgReady() ? `<button class="ic sync-now${SYNC.busy ? " spin" : ""}" data-act="sync-now" title="Sync now" aria-label="Sync now"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.3 4.6M2.8 9.8a5.4 5.4 0 0 0 9.9 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 1.8v3h3M13 14.2v-3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "");
+}
+function tokenExpiryNote(){
+  if (!META.tokenExp || !cfgReady()) return "";
+  const d = new Date(String(META.tokenExp).replace(" UTC", "Z").replace(" ", "T")); if (isNaN(d)) return "";
+  const days = Math.ceil((d - Date.now()) / 864e5);
+  return days <= 14 ? `token expires ${days <= 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}` : "";
+}
+function syncStatusHTML(){
+  const st = syncState();
+  const detail = cfgReady() ? `${repoLabel()} · ${filePath()} · this device: ${deviceLabel()}${tokenExpiryNote() ? ` · ${tokenExpiryNote()}` : ""}` : "Connect a private GitHub repository to keep this plan in sync across devices.";
+  return `<span class="sdot ${st.cls}"></span><span><b>${esc(st.long)}</b><span class="d">${esc(detail)}</span></span>`;
+}
+function updateSyncUI(){
+  const el = document.getElementById("syncind");
+  if (el) { const h = syncIndHTML(); if (h !== lastSyncHTML) { el.innerHTML = h; lastSyncHTML = h; } }
+  const ds = document.getElementById("sd-status"); if (ds) ds.innerHTML = syncStatusHTML();
+  const bs = document.querySelectorAll("#syncdlg [data-busy]"); bs.forEach(b => { b.disabled = SYNC.busy; });
+}
+const SYNC_DEFAULTS = {owner: "kxaayam", repo: "Finals", branch: "data", path: ""};
+function openSyncDlg(msg, ok, draft){
+  const d = $("#syncdlg"), c = draft || CFG || SYNC_DEFAULTS, on = cfgReady();
+  d.innerHTML = `<div class="pk-h"><div><div class="k">Sync across devices</div><h2>GitHub sync</h2></div><button class="ic" data-act="sync-close" aria-label="Close">${I.x}</button></div>
+    <div class="sd-body">
+      <div class="sd-status" id="sd-status">${syncStatusHTML()}</div>
+      <p class="sd-note">Changes are saved on this device first, then merged with a data file in your private repository. Edits from different devices are combined field by field, so nothing is overwritten.</p>
+      <div class="sform">
+        <label for="sd-owner">GitHub username</label><input id="sd-owner" value="${esc(c.owner || "")}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="your-username">
+        <label for="sd-repo">Private repository</label><input id="sd-repo" value="${esc(c.repo || "")}" autocapitalize="off" spellcheck="false" placeholder="finals-data">
+        <label for="sd-token">Fine-grained token</label><input id="sd-token" type="password" value="${esc(draft && draft.token || "")}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${on ? "Saved on this device · paste a new one to replace it" : "github_pat_…"}">
+        <span></span><span class="hint">Give it access to only this repository, with Contents: Read and write. It's stored in this browser only and never written to your files, exports or the repository.</span>
+      </div>
+      <details class="sd-more"><summary>More options</summary><div class="sform">
+        <label for="sd-branch">Branch</label><input id="sd-branch" value="${esc(c.branch || "")}" autocapitalize="off" spellcheck="false" placeholder="Repository default">
+        <label for="sd-path">Data file</label><input id="sd-path" value="${esc(c.path || "")}" autocapitalize="off" spellcheck="false" placeholder="finals-data.json">
+      </div></details>
+      <div class="sd-btns">${on
+        ? `<button class="btn" data-act="sync-connect" data-busy>Save and sync</button><button class="btn ghost" data-act="sync-now" data-busy>Sync now</button><button class="btn danger" data-act="sync-disconnect">Disconnect this device</button>`
+        : `<button class="btn" data-act="sync-connect" data-busy>Connect and sync</button>`}</div>
+      ${msg ? `<p class="sd-msg${ok ? " ok" : ""}" role="status">${esc(msg)}</p>` : ""}
+      <div class="sd-data"><div class="sd-h">Data on this device</div>
+        <p>Export a JSON copy, or import one to replace this plan. Imports accept exports from either planner version and any version of the sync file from your repository's history.</p>
+        <div class="sd-btns"><button class="btn ghost" data-act="backup">Export JSON</button><label class="btn ghost" for="restoreFile">Import JSON</label></div></div>
+      <div class="sd-ver">App build ${esc(APP_BUILD)}</div>
+    </div>`;
+  if (!d.open) d.showModal();
+  updateSyncUI();
+}
+$("#syncdlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#syncdlg").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); connectSync(); } });
+async function connectSync(){
+  const v = id => ($("#" + id) ? $("#" + id).value.trim() : "");
+  const owner = v("sd-owner"), repo = v("sd-repo").replace(/\.git$/, ""), typed = v("sd-token"), token = typed || (CFG && CFG.token) || "", branch = v("sd-branch"), path = v("sd-path");
+  const draft = {owner, repo, branch, path, token: typed}, fail = m => openSyncDlg(m, false, draft);
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner)) return fail("Enter your GitHub username.");
+  if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo)) return fail("Enter the name of your private repository.");
+  if (!token) return fail("Paste your fine-grained token.");
+  if (/^(ghp_|gho_|ghu_|ghs_)/.test(token)) return fail("That's a classic token, which can reach every repository you own. Create a fine-grained token limited to this repository instead.");
+  if (path && !/\.json$/i.test(path)) return fail("The data file should end in .json.");
+  const prev = CFG;
+  CFG = {owner, repo, token, branch, path}; META.tokenExp = null;
+  SYNC.busy = true; updateSyncUI();
+  try {
+    const res = await ghFetch("GET", `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+    if (res.status === 404) throw new SyncErr("access", `Can't find ${owner}/${repo}, or the token has no access to it. Check the names and the token's repository access.`, true);
+    if (!res.ok) throw new SyncErr("http", `GitHub returned ${res.status}.`, true);
+    const j = await res.json();
+    if (j.private === false) throw new SyncErr("public", `${owner}/${repo} is public, so anyone could read your data. Make it private (Settings → General → Danger Zone → Change visibility), then connect again.`, true);
+    if (j.has_pages && (branch || j.default_branch) === j.default_branch)
+      throw new SyncErr("pages", `${owner}/${repo} publishes a GitHub Pages site from ${j.default_branch}, so data saved there could become public. Open More options and set Branch to a separate branch such as data.`, true);
+  } catch (e) {
+    SYNC.busy = false; CFG = prev;
+    return fail(e instanceof SyncErr ? e.message : "Couldn't reach GitHub. Check your connection and try again.");
+  }
+  SYNC.busy = false; SYNC.err = null; SYNC.retryN = 0; META.lastError = null; saveMeta(); saveCfg();
+  await sync(true);
+  openSyncDlg(SYNC.err ? SYNC.err.message : "Connected. This device is in sync.", !SYNC.err);
+}
+function disconnectSync(){
+  CFG = CFG ? {...CFG, token: ""} : null; saveCfg();
+  clearTimeout(SYNC.timer); clearTimeout(SYNC.retry); SYNC.err = null;
+  openSyncDlg("Disconnected. The token was removed from this device; your plan stays here and in the repository.", true);
+  updateSyncUI();
+}
+
+/* ============ live countdowns, day rollover ============ */
+function tick(){
+  const now = Date.now();
+  for (const el of document.querySelectorAll("[data-cd]")) { const ms = +el.dataset.cd - now; el.textContent = ms > 0 ? fmtCd(ms) : "now"; el.classList.toggle("soon", ms > 0 && ms < 72 * 3600e3); }
+  let passed = false;
+  for (const el of document.querySelectorAll("[data-cdp]")) {
+    const ms = +el.dataset.cdp - now, s = Math.max(0, Math.floor(ms/1000));
+    const v = {d: Math.floor(s/86400), h: pad(Math.floor(s%86400/3600)), m: pad(Math.floor(s%3600/60)), s: pad(s%60)};
+    for (const u of el.querySelectorAll("[data-u]")) u.textContent = v[u.dataset.u];
+    el.classList.toggle("soon", ms > 0 && ms < 72 * 3600e3);
+    if (ms <= 0) passed = true;
+  }
+  if (route.name === "countdown" && (passed || [...document.querySelectorAll("[data-cd]")].some(el => +el.dataset.cd <= now))) { renderMain(); return; }
+  const nx = nextExam(); if (nx) { const s = Math.floor((nx.e - now)/1000); document.title = `${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h to ${nx.c.id} · Finals`; } else document.title = "Finals";
+  if (dayKey !== today()) { dayKey = today(); render(); }
+  if (now % 15000 < 1000) updateSyncUI();
+}
+(function loop(){ tick(); setTimeout(loop, 1000 - Date.now() % 1000 + 5); })();
+render();
+if (boot.note) toast(boot.note);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+startSync();
+</script>
+</body>
+</html>
