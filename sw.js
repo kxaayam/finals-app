@@ -1,6 +1,6 @@
 /* Finals offline cache. Page loads try the network first (so updates arrive as soon as you're online)
    and fall back to the cached copy offline. Your data lives in browser storage and GitHub, never in this cache. */
-const CACHE = "finals-2026-12-07.0146";
+const CACHE = "finals-2026-12-07.1306";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const PAGE = new URL("./index.html", self.registration.scope).href;
 

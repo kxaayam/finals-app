@@ -51,6 +51,9 @@ Open `https://kxaayam.github.io/finals-app/`, install it, then use the status li
 
 ---
 
+## Excluding material
+Hover a section, topic or activity in a course and click the crossed-out eye to **exclude** it. It stays visible but dimmed, and it no longer counts in progress bars, the "not planned" counts, Today or the Study plan. Click **Excluded** to count it again. Exclusions sync like everything else.
+
 ## Status line
 
 | Status | Meaning |

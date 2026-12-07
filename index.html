@@ -92,6 +92,11 @@ h1{font:680 32px/1.08 var(--disp);letter-spacing:-.025em;margin:0}
 .task{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:start;gap:10px;padding:9px 8px 9px 6px;border-bottom:1px solid var(--line2);border-radius:6px;position:relative}
 .task:hover{background:var(--hover)}
 .task.done{background:var(--donebg)}
+.task.skipped .tx,.task.skipped .est,.task.skipped .cb{opacity:.4}
+.topic.skipped>summary .tname,.topic.skipped>summary .tcode,.topic.skipped>summary .tn,.sec.skipped .sec-name,.sec.skipped .sec-code{color:var(--faint)}
+.sec.skipped .sec-bar{visibility:hidden}
+.xtag{font-size:11.5px;font-weight:600;color:var(--muted);background:rgba(22,23,26,.06);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.xtag:hover{background:rgba(22,23,26,.11);color:var(--ink)}
 .task.done .act,.task.done .det{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
 .task.done .ctx{color:var(--faint)}
 .cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid #B8B6AF;border-radius:5px;background:#fff;cursor:pointer;transition:background .12s,border-color .12s}
@@ -357,9 +362,9 @@ dialog.sd{width:min(560px,94vw)}
 <script>
 "use strict";
 /* ============ constants & small helpers ============ */
-const KEY = "finals-workspace-v2", OLD_KEY = "finals-plan-v1", UI_KEY = "finals-workspace-ui-v2";
+const KEY = "finals-workspace-v2", OLD_KEY = "finals-plan-v1", UI_KEY = "finals-workspace-ui-v3";
 const DOC_KEY = "finals-workspace-doc-v1", SYNC_CFG = "finals-sync-config", SYNC_META = "finals-sync-meta";
-const APP_BUILD = "2026-12-07.0146", SYNC_FORMAT = "finals-sync", SYNC_FORMAT_VERSION = 1;
+const APP_BUILD = "2026-12-07.1306", SYNC_FORMAT = "finals-sync", SYNC_FORMAT_VERSION = 1;
 const SEED = document.getElementById("seed").textContent;
 const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DOWL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -409,6 +414,7 @@ const I = {
   plus: `<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   flag: `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 3 1.8 3h-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
   chev: `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  skip: `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 13.2 13.2 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   check: `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 
@@ -469,7 +475,8 @@ function save(opts = {}){
   persist();
   if (n) { SYNC.seq++; META.dirty = true; saveMeta(); scheduleSync(); updateSyncUI(); }
 }
-function loadUI(){ try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && typeof u === "object") return {open: u.open || {}, filter: u.filter || "all"}; } catch(e) {} return {open: {}, filter: "all"}; }
+function loadUI(){ try { const o = JSON.parse(localStorage.getItem("finals-workspace-ui-v2")); if (o && !localStorage.getItem(UI_KEY)) localStorage.setItem(UI_KEY, JSON.stringify({open: {}, filter: o.filter || "all"})); } catch(e) {}
+  try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && typeof u === "object") return {open: u.open || {}, filter: u.filter || "all"}; } catch(e) {} return {open: {}, filter: "all"}; }
 function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch(e) {} }
 
 const boot = load();
@@ -492,12 +499,19 @@ function reindex(){
   for (const c of S.courses) { COURSE.set(c.id, c);
     c.sections.forEach((sec, si) => sec.topics.forEach((tp, ti) => tp.tasks.forEach(t => IDX.set(t.id, {c, sec, si, tp, ti, t})))); }
 }
+// an excluded topic or activity is kept and shown dimmed, but never counted or planned
+const counted = (tp, t) => !(tp.skip || t.skip);
+const skipped = r => !counted(r.tp, r.t);
 function stats(c){
-  let n = 0, d = 0, planned = 0, unplanned = 0;
-  for (const sec of c.sections) for (const tp of sec.topics) for (const t of tp.tasks) { n++; if (t.done) d++; else if (t.plannedFor) planned++; else unplanned++; }
-  return {n, d, planned, unplanned, pct: n ? Math.round(d / n * 100) : 0};
+  let n = 0, d = 0, planned = 0, unplanned = 0, x = 0;
+  for (const sec of c.sections) for (const tp of sec.topics) for (const t of tp.tasks) {
+    if (!counted(tp, t)) { x++; continue; }
+    n++; if (t.done) d++; else if (t.plannedFor) planned++; else unplanned++;
+  }
+  return {n, d, planned, unplanned, x, pct: n ? Math.round(d / n * 100) : 0};
 }
 const rows = pred => [...IDX.values()].filter(pred);
+const active = pred => [...IDX.values()].filter(r => !skipped(r) && pred(r));
 function nextExam(){ const now = new Date(); return S.courses.map(c => ({c, e: parseExam(c.exam)})).filter(x => x.e && x.e > now).sort((a, b) => a.e - b.e)[0] || null; }
 
 /* ============ routing ============ */
@@ -515,7 +529,7 @@ function render(){ reindex(); renderSide(); renderMain(); renderPop(); if (picke
 
 function renderSide(){
   const tk = today(), now = new Date();
-  const tRows = rows(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
+  const tRows = active(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
   const tDone = tRows.filter(r => r.t.done).length;
   const courses = [...S.courses].sort((a, b) => (parseExam(a.exam) || Infinity) - (parseExam(b.exam) || Infinity));
   const items = courses.map(c => {
@@ -552,25 +566,29 @@ function row(r, mode, dayK){
   let ctx = "", acts = "";
   if (mode === "plan") ctx = `<span class="ctx"><span class="ccode" style="--c:${r.c.color}">${esc(r.c.id)}</span>${esc(topicLabel(r.tp))}</span>`;
   if (mode === "today") ctx = `<span class="ctx">${esc(topicLabel(r.tp))}</span>`;
-  if (mode === "course") {
+  if (mode === "course" && skipped(r)) {
+    acts = (t.skip && !r.tp.skip ? `<button class="xtag" data-act="skip" data-id="${esc(t.id)}" title="Count this activity again">Excluded</button>` : "") +
+      `<button class="ic reveal" data-act="edit" data-id="${esc(t.id)}" title="Edit activity" aria-label="Edit activity">${I.pen}</button>`;
+  } else if (mode === "course") {
     let chip = "";
     if (t.done) chip = t.doneOn ? `<span class="when doneon">Done ${diffDays(t.doneOn, tk) === 0 ? "today" : diffDays(t.doneOn, tk) === 1 ? "yesterday" : shortDay(t.doneOn)}</span>` : "";
     else if (t.plannedFor) {
       const ek = examKey(r.c), late = ek && t.plannedFor > ek;
       chip = `<button class="when${t.plannedFor === tk ? " today" : t.plannedFor < tk ? " over" : late ? " late" : ""}" data-act="when" data-id="${esc(t.id)}" title="Change day">${relDay(t.plannedFor)}${late ? " · after exam" : ""}</button>`;
     } else chip = `<button class="when add reveal" data-act="when" data-id="${esc(t.id)}">${I.cal}Plan</button>`;
-    acts = chip + `<button class="ic reveal" data-act="edit" data-id="${esc(t.id)}" title="Edit activity" aria-label="Edit activity">${I.pen}</button>`;
+    acts = chip + `<button class="ic reveal" data-act="skip" data-id="${esc(t.id)}" title="Exclude from progress and plans" aria-label="Exclude from progress and plans">${I.skip}</button>` +
+      `<button class="ic reveal" data-act="edit" data-id="${esc(t.id)}" title="Edit activity" aria-label="Edit activity">${I.pen}</button>`;
   } else {
     acts = `<button class="ic reveal" data-act="when" data-id="${esc(t.id)}" title="Move to another day" aria-label="Move to another day">${I.cal}</button>` +
       (t.plannedFor === dayK ? `<button class="ic reveal" data-act="unplan" data-id="${esc(t.id)}" title="Remove from this day" aria-label="Remove from this day">${I.x}</button>` : `<span class="ic"></span>`);
   }
-  return `<div class="task${t.done ? " done" : ""}" style="--c:${r.c.color}">
+  return `<div class="task${t.done ? " done" : ""}${skipped(r) ? " skipped" : ""}" style="--c:${r.c.color}">
     <input type="checkbox" class="cb" data-act="done" data-id="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="${esc(t.act + " " + t.detail)}">
     <div class="tx"><span class="act">${esc(t.act)}</span>${t.detail ? ` <span class="det">${esc(t.detail)}</span>` : ""}${ctx}</div>
     <span class="est">${m ? fmtMin(m) : ""}</span><div class="acts">${acts}</div></div>`;
 }
 function overdueBlock(){
-  const tk = today(), od = rows(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
+  const tk = today(), od = active(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
   if (!od.length) return "";
   return `<section class="od"><div class="od-h">${od.length} unfinished from earlier days<button class="btn" data-act="overdue-today">Move all to today</button></div>
     ${od.map(r => row(r, "plan", r.t.plannedFor)).join("")}</section>`;
@@ -580,7 +598,7 @@ function estTotal(list){ return list.reduce((a, r) => a + (r.t.done ? 0 : estMin
 /* --- Today --- */
 function viewToday(){
   const tk = today(), n = new Date(), nx = nextExam();
-  const list = rows(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
+  const list = active(r => r.t.plannedFor === tk || (r.t.done && r.t.doneOn === tk));
   const done = list.filter(r => r.t.done).length, est = estTotal(list);
   const head = `<div class="ph"><div><h1>Today</h1><p class="sub">${DOWL[n.getDay()]}, ${MONL[n.getMonth()]} ${n.getDate()}</p></div>
     ${nx ? `<div class="nextx" style="--c:${nx.c.color}"><div class="k">Next exam · ${DOW[nx.e.getDay()]} ${MON[nx.e.getMonth()]} ${nx.e.getDate()}, ${clock(nx.e)}</div>
@@ -622,7 +640,7 @@ function viewPlan(){
   for (const x of exams) if (ymd(x.e) > end) end = ymd(x.e);
   for (const r of IDX.values()) if (r.t.plannedFor && r.t.plannedFor > end) end = r.t.plannedFor;
   const byDay = new Map();
-  for (const r of IDX.values()) if (r.t.plannedFor) { if (!byDay.has(r.t.plannedFor)) byDay.set(r.t.plannedFor, []); byDay.get(r.t.plannedFor).push(r); }
+  for (const r of IDX.values()) if (r.t.plannedFor && !skipped(r)) { if (!byDay.has(r.t.plannedFor)) byDay.set(r.t.plannedFor, []); byDay.get(r.t.plannedFor).push(r); }
   const unpl = S.courses.filter(c => { const e = parseExam(c.exam); return !(e && e <= now); }).map(c => [c, stats(c).unplanned]).filter(([, n]) => n);
   let html = `<div class="ph"><div><h1>Study plan</h1><p class="sub">${shortDay(tk)} to ${shortDay(end)} · ${diffDays(tk, end) + 1} days</p></div></div>`;
   if (unpl.length) html += `<div class="unpl">Not planned yet ${unpl.map(([c, n]) => `<a href="#/course/${encodeURIComponent(c.id)}" style="--c:${c.color}"><span class="dot"></span>${esc(c.id)} <b>${n}</b></a>`).join("")}</div>`;
@@ -653,32 +671,36 @@ function viewCourse(c){
   let html = `<header class="ch" style="--c:${c.color}">
     <div class="ch-row"><h1>${esc(c.id)}</h1><div class="ch-exam">${exam}</div></div>
     <div class="ch-prog" style="--c:${c.color}"><span class="bar"><i style="width:${st.pct}%"></i></span><span><b>${st.d}</b> of ${st.n} done</span>
-      <span>${st.planned} planned · ${st.unplanned} not planned</span></div></header>
+      <span>${st.planned} planned · ${st.unplanned} not planned${st.x ? ` · ${st.x} excluded` : ""}</span></div></header>
     <div class="tools-row"><div class="seg" role="group" aria-label="Show">${[["all","All"],["remaining","Remaining"],["review","Needs review"]].map(([v, l]) =>
       `<button data-act="filter" data-v="${v}" aria-pressed="${f === v}">${l}</button>`).join("")}</div>
       <button class="link" data-act="expand" data-v="1">Expand all</button><button class="link" data-act="expand" data-v="0">Collapse all</button></div>`;
   let shown = 0;
   c.sections.forEach((sec, si) => {
-    const all = sec.topics.flatMap(tp => tp.tasks), dn = all.filter(t => t.done).length;
-    const tps = sec.topics.map((tp, ti) => ({tp, ti, tasks: f === "remaining" ? tp.tasks.filter(t => !t.done) : tp.tasks}))
+    const all = sec.topics.flatMap(tp => tp.tasks.filter(t => counted(tp, t))), dn = all.filter(t => t.done).length;
+    const secSkip = sec.topics.length > 0 && sec.topics.every(tp => tp.skip);
+    const tps = sec.topics.map((tp, ti) => ({tp, ti, tasks: f === "remaining" ? tp.tasks.filter(t => !t.done && counted(tp, t)) : tp.tasks}))
       .filter(x => f === "review" ? x.tp.review : f === "remaining" ? x.tasks.length || isEditingIn(c, si, x.ti) : true);
     if (!tps.length && f !== "all") return;
     shown++;
-    const key = `${c.id}|${si}`, complete = all.length > 0 && dn === all.length;
+    const key = `${c.id}|${si}`, complete = (all.length > 0 && dn === all.length) || secSkip;
     const open = f !== "all" || (UI.open[key] ?? !complete);
     const merged = sec.topics.length === 1 && (sec.topics[0].name === sec.name || sec.topics[0].id === sec.name);
-    html += `<details class="sec${complete ? " complete" : ""}" data-key="${esc(key)}" ${open ? "open" : ""}>
+    const secTools = merged ? topicTools(c, si, 0, sec.topics[0]) : secSkip
+      ? `<button class="xtag" data-act="secskip" data-c="${esc(c.id)}" data-s="${si}" title="Count this section again">Excluded</button>`
+      : `<span class="tools"><button class="ic reveal" data-act="secskip" data-c="${esc(c.id)}" data-s="${si}" title="Exclude this whole section from progress and plans" aria-label="Exclude section">${I.skip}</button></span>`;
+    html += `<details class="sec${complete ? " complete" : ""}${secSkip ? " skipped" : ""}" data-key="${esc(key)}" data-def="${complete ? 0 : 1}" ${open ? "open" : ""}>
       <summary><span class="chev">${I.chev}</span>${sec.code ? `<span class="sec-code">${esc(sec.code)}</span>` : ""}<span class="sec-name">${esc(sec.name || "Activities")}</span>
-      ${merged ? topicTools(c, si, 0, sec.topics[0]) : ""}<span class="sec-n">${dn}/${all.length}</span><span class="bar sec-bar" style="--c:${c.color}"><i style="width:${all.length ? dn/all.length*100 : 0}%"></i></span></summary>`;
+      ${secTools}<span class="sec-n">${secSkip ? "" : `${dn}/${all.length}`}</span><span class="bar sec-bar" style="--c:${c.color}"><i style="width:${all.length ? dn/all.length*100 : 0}%"></i></span></summary>`;
     if (merged) html += `<div class="merged">${topicBody(c, si, tps[0])}</div>`;
     else {
       html += `<div class="sec-body">`;
       for (const x of tps) {
-        const tp = x.tp, tk2 = `${c.id}|${si}|${x.ti}`, tdn = tp.tasks.filter(t => t.done).length, tcomp = tp.tasks.length > 0 && tdn === tp.tasks.length;
+        const tp = x.tp, tk2 = `${c.id}|${si}|${x.ti}`, tc = tp.tasks.filter(t => counted(tp, t)), tdn = tc.filter(t => t.done).length, tcomp = (tc.length > 0 && tdn === tc.length) || !!tp.skip;
         const topen = f !== "all" || isEditingIn(c, si, x.ti) || (UI.open[tk2] ?? !tcomp);
-        html += `<details class="topic${tcomp ? " complete" : ""}" data-key="${esc(tk2)}" ${topen ? "open" : ""}>
+        html += `<details class="topic${tcomp ? " complete" : ""}${tp.skip ? " skipped" : ""}" data-key="${esc(tk2)}" data-def="${tcomp ? 0 : 1}" ${topen ? "open" : ""}>
           <summary><span class="chev">${I.chev}</span>${hasCode(tp) ? `<span class="tcode">${esc(tp.id)}</span>` : ""}<span class="tname">${esc(tp.name)}</span>
-          ${topicTools(c, si, x.ti, tp)}<span class="tn">${tdn}/${tp.tasks.length}</span></summary>
+          ${topicTools(c, si, x.ti, tp)}<span class="tn">${tp.skip ? "" : `${tdn}/${tc.length}`}</span></summary>
           <div class="tp-body">${topicBody(c, si, x)}</div></details>`;
       }
       html += `</div>`;
@@ -695,8 +717,10 @@ function isEditingIn(c, si, ti){
 }
 function topicTools(c, si, ti, tp){
   const d = `data-c="${esc(c.id)}" data-s="${si}" data-t="${ti}"`;
+  if (tp.skip) return `<button class="xtag" data-act="tskip" ${d} title="Count this topic again">Excluded</button>`;
   return (tp.review ? `<button class="rflag" data-act="flag" ${d} title="Clear the review flag">Needs review</button>` : "") +
     `<span class="tools">${tp.review ? "" : `<button class="ic reveal" data-act="flag" ${d} title="Mark as needs review" aria-label="Mark as needs review">${I.flag}</button>`}
+     <button class="ic reveal" data-act="tskip" ${d} title="Exclude this topic from progress and plans" aria-label="Exclude topic">${I.skip}</button>
      <button class="ic reveal" data-act="tplan" ${d} title="Plan this topic's unfinished activities" aria-label="Plan topic">${I.cal}</button>
      <button class="ic reveal" data-act="addtask" ${d} title="Add an activity" aria-label="Add activity">${I.plus}</button></span>`;
 }
@@ -724,11 +748,11 @@ function renderPop(){
   const tk = today(), tg = pop.target;
   let course, cur = null, n = 0;
   if (tg.type === "task") { const r = IDX.get(tg.id); if (!r) { pop = null; el.hidden = true; return; } course = r.c; cur = r.t.plannedFor; }
-  else { course = COURSE.get(tg.c); n = course.sections[tg.s].topics[tg.t].tasks.filter(t => !t.done).length; }
+  else { course = COURSE.get(tg.c); const tp = course.sections[tg.s].topics[tg.t]; n = tp.tasks.filter(t => !t.done && counted(tp, t)).length; }
   const ek = examKey(course), allEnd = S.courses.map(examKey).filter(Boolean).sort().pop();
   let end = ek && ek >= tk ? ek : allEnd && allEnd >= tk ? allEnd : ymd(addDays(new Date(), 6));
   const days = []; for (let d = new Date(), k = tk; k <= end && days.length < 15; d = addDays(d, 1), k = ymd(d)) days.push(k);
-  const load = {}; for (const r of IDX.values()) if (!r.t.done && r.t.plannedFor) load[r.t.plannedFor] = (load[r.t.plannedFor] || 0) + 1;
+  const load = {}; for (const r of IDX.values()) if (!r.t.done && r.t.plannedFor && !skipped(r)) load[r.t.plannedFor] = (load[r.t.plannedFor] || 0) + 1;
   const exOn = k => S.courses.filter(c => examKey(c) === k);
   el.innerHTML = `<div class="pop-h">${tg.type === "topic" ? `Plan ${n} ${n === 1 ? "activity" : "activities"} for` : "Plan for"}</div>` +
     days.map(k => { const xs = exOn(k);
@@ -755,7 +779,7 @@ function assign(date){
     const t = IDX.get(tg.id).t;
     change(() => { t.plannedFor = date; }, route.name !== "course" ? (date ? `Moved to ${dayPhrase(date)}` : "Removed from the plan") : null);
   } else {
-    const tasks = COURSE.get(tg.c).sections[tg.s].topics[tg.t].tasks.filter(t => !t.done);
+    const tp = COURSE.get(tg.c).sections[tg.s].topics[tg.t], tasks = tp.tasks.filter(t => !t.done && counted(tp, t));
     change(() => { for (const t of tasks) t.plannedFor = date; }, date ? `${tasks.length} planned for ${dayPhrase(date)}` : `${tasks.length} removed from the plan`);
   }
 }
@@ -783,7 +807,7 @@ function renderPickerList(){
     if (course !== "all" && c.id !== course) continue;
     c.sections.forEach((sec, si) => sec.topics.forEach((tp, ti) => {
       const hay = `${c.id} ${sec.name} ${tp.id} ${tp.name}`.toLowerCase();
-      const ts = tp.tasks.filter(t => (!t.done || t.plannedFor === date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs)));
+      const ts = tp.tasks.filter(t => counted(tp, t) && (!t.done || t.plannedFor === date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs)));
       if (!ts.length) return;
       const allOn = ts.every(t => t.plannedFor === date);
       html += `<div class="pk-tp"><div class="pk-th"><span class="ccode" style="--c:${c.color}">${esc(c.id)}</span>${esc(topicLabel(tp))}${tp.review ? ` <span class="rflag">Needs review</span>` : ""}
@@ -797,7 +821,7 @@ function renderPickerList(){
   const l = $("#pkl"), st = l.scrollTop;
   l.innerHTML = html || `<p class="empty" style="padding:20px 6px">${qs ? "No unfinished activities match." : "Nothing left to plan here."}</p>`;
   l.scrollTop = st;
-  const n = rows(r => r.t.plannedFor === date).length;
+  const n = active(r => r.t.plannedFor === date).length;
   $("#pkn").textContent = `${n} ${n === 1 ? "activity" : "activities"} on ${dayPhrase(date)}`;
 }
 function closePicker(){ const d = $("#pk"); if (d.open) d.close(); picker = null; }
@@ -841,7 +865,7 @@ document.addEventListener("click", e => {
     case "tplan": openPop(b, {type: "topic", c: b.dataset.c, s: +b.dataset.s, t: +b.dataset.t}); break;
     case "assign": assign(b.dataset.date); break;
     case "unplan": { const t = IDX.get(id).t, was = t.plannedFor; change(() => { t.plannedFor = null; }, `Removed from ${dayPhrase(was)}`); break; }
-    case "overdue-today": { const tk = today(), od = rows(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
+    case "overdue-today": { const tk = today(), od = active(r => !r.t.done && r.t.plannedFor && r.t.plannedFor < tk);
       change(() => { for (const r of od) r.t.plannedFor = tk; }, `${od.length} moved to today`); break; }
     case "pick": openPicker(b.dataset.date); break;
     case "pk-close": closePicker(); break;
@@ -849,9 +873,13 @@ document.addEventListener("click", e => {
     case "pk-t": { const t = IDX.get(id).t; t.plannedFor = t.plannedFor === picker.date ? null : picker.date; save(); render(); break; }
     case "pk-all": { const on = b.dataset.on === "1", qs = picker.q.trim().toLowerCase(), c = COURSE.get(b.dataset.c), sec = c.sections[+b.dataset.s], tp = tpOf();
       const hay = `${c.id} ${sec.name} ${tp.id} ${tp.name}`.toLowerCase();
-      for (const t of tp.tasks) if ((!t.done || t.plannedFor === picker.date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs))) t.plannedFor = on ? (t.plannedFor === picker.date ? null : t.plannedFor) : picker.date;
+      for (const t of tp.tasks) if (counted(tp, t) && (!t.done || t.plannedFor === picker.date) && (!qs || (hay + " " + t.act + " " + t.detail).toLowerCase().includes(qs))) t.plannedFor = on ? (t.plannedFor === picker.date ? null : t.plannedFor) : picker.date;
       save(); render(); break; }
     case "flag": { const tp = tpOf(); change(() => { tp.review = !tp.review; }); break; }
+    case "skip": { const t = IDX.get(id).t; change(() => { t.skip = !t.skip; }); break; }
+    case "tskip": { const tp = tpOf(); change(() => { tp.skip = !tp.skip; }); break; }
+    case "secskip": { const c = COURSE.get(b.dataset.c), sec = c.sections[+b.dataset.s], v = !sec.topics.every(tp => tp.skip);
+      change(() => { for (const tp of sec.topics) tp.skip = v; }, v ? `Excluded “${sec.name}” from progress` : `“${sec.name}” counts again`); break; }
     case "filter": UI.filter = b.dataset.v; saveUI(); renderMain(); break;
     case "expand": { const c = COURSE.get(route.id), v = b.dataset.v === "1";
       if (UI.filter !== "all") { UI.filter = "all"; }
@@ -917,7 +945,8 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => { if (e.target.id === "pkq") { picker.q = e.target.value; renderPickerList(); } });
 document.addEventListener("toggle", e => {
   const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.key || UI.filter !== "all") return;
-  UI.open[d.dataset.key] = d.open; saveUI();
+  if (d.open === (d.dataset.def === "1")) delete UI.open[d.dataset.key]; else UI.open[d.dataset.key] = d.open;
+  saveUI();
 }, true);
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.closest(".tform") && e.target.tagName === "INPUT") { e.preventDefault(); saveForm(e.target.closest(".tform")); }
